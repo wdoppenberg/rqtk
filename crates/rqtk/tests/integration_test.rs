@@ -499,7 +499,9 @@ fn export_csv_has_correct_header_and_rows() {
         .success();
     let content = std::fs::read_to_string(&out).unwrap();
     assert!(
-        content.starts_with("id,title,category,type,state,priority,verification_method\n"),
+        content.starts_with(
+            "id,title,category,type,state,priority,verification_method,kind,satisfies,stakeholders\n"
+        ),
         "CSV header is incorrect"
     );
     assert!(
@@ -507,6 +509,40 @@ fn export_csv_has_correct_header_and_rows() {
         "CSV missing FOBC-SYS-0001"
     );
     assert!(content.contains("Approved"), "CSV missing state value");
+}
+
+#[verifies("VA-CLI-007-01")]
+#[test]
+fn export_csv_has_stakeholders_and_needs_with_their_links() {
+    let stakeholder = "id = \"STK-001\"\nname = \"Mission \\\"Ops\\\"\"\n";
+    let need = "id = \"NEED-0001\"\ntitle = \"Operator visibility\"\nstate = \"Approved\"\npriority = \"High\"\nstakeholders = [\"STK-001\"]\nstatement = \"Operators need to see the state.\"\n";
+    let req = format!(
+        "{}\n[trace]\nsatisfies = [\"NEED-0001\"]\n",
+        valid_req("TEST-SYS-0001")
+    );
+    let (_dir, repo_root) = write_fixture_full(
+        BASE_CONFIG_WITH_STAKEHOLDERS,
+        &[("SYS/TEST-SYS-0001.toml", &req)],
+        &[("STK-001.toml", stakeholder)],
+        &[("NEED-0001.toml", need)],
+    );
+    let out = repo_root.join("export.csv");
+    rqtk(&repo_root)
+        .args(["export", "--format", "csv", "--output"])
+        .arg(&out)
+        .assert()
+        .success();
+    let content = fs::read_to_string(&out).unwrap();
+    let rows: Vec<&str> = content.lines().skip(1).collect();
+    assert_eq!(
+        rows,
+        [
+            r#""STK-001","Mission ""Ops""","","","","","","stakeholder","","""#,
+            r#""NEED-0001","Operator visibility","","","Approved","High","","need","","STK-001""#,
+            r#""TEST-SYS-0001","Requirement TEST-SYS-0001","SYS","Functional","Draft","High","Test","requirement","NEED-0001","""#,
+        ],
+        "{content}"
+    );
 }
 
 #[verifies("VA-CLI-007-01")]
