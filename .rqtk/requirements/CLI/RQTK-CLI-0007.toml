@@ -14,7 +14,7 @@ parents = ["RQTK-SYS-0001"]
 method = "Test"
 level = "System"
 phase = "Release"
-success_criteria = "Each export and the report contain every requirement."
+success_criteria = "Each export contains every requirement, need and stakeholder, and the report every requirement."
 
 [[verification.activities]]
 id = "VA-CLI-007-01"
