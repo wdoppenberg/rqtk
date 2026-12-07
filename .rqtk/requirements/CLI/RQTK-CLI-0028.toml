@@ -7,6 +7,16 @@ priority = "Medium"
 statement = "rqtk shall publish a JSON Schema for every `--json` document and every client type."
 rationale = "Programs in any language can then validate what they read, and the Python and TypeScript types are generated from these schemas."
 
+[interface]
+
+[[interface.specs]]
+format = "jsonschema"
+path = "schema/output/**/*.json"
+
+[[interface.specs]]
+format = "jsonschema"
+path = "schema/client/**/*.json"
+
 [trace]
 parents = ["RQTK-SYS-0003"]
 satisfies = ["NEED-0007"]

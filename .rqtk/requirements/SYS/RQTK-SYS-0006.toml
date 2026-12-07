@@ -4,7 +4,7 @@ category = "SYS"
 type = "Functional"
 state = "Draft"
 priority = "High"
-statement = "rqtk shall let a consumer repository trace its requirements to interface requirements published by a provider repository at a pinned git commit, and report the consumer requirements affected when those interface requirements change."
+statement = "rqtk shall let a provider repository mark requirements as interfaces specified by the definition files it already uses, let a consumer repository trace its requirements to those interface requirements at a pinned git commit, and report the consumer requirements affected when those interface requirements change."
 rationale = "Interfaces are owned by the exposing system; consumers need a reviewable, reproducible copy of the contract to trace against."
 notes = "Rejected alternatives: a first-class interface item kind (duplicates the requirement model); per-requirement or per-provider semver (bookkeeping; a git ref plus lockfile hashes suffices); fetching into a cache or git submodules (lint would depend on network or submodule state); shelling out to system git (external runtime dependency; gix keeps a single binary). Only git sources for now; non-git sources become another source kind beside `git` in `[interfaces.<alias>]`."
 
@@ -15,7 +15,7 @@ satisfies = ["NEED-0004", "NEED-0005", "NEED-0006"]
 method = "Test"
 level = "System"
 phase = "Release"
-success_criteria = "A consumer repository pins a provider at a ref, syncs it, traces requirements to its interface requirements, and is told when they change."
+success_criteria = "A provider marks a requirement as an interface by naming its definition files, and a consumer repository pins a provider at a ref, syncs it, traces requirements to its interface requirements, and is told when they change."
 
 [[verification.activities]]
 id = "VA-SYS-0006-01"

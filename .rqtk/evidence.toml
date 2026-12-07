@@ -517,14 +517,15 @@ RQTK-SYS-0006 = "v1:8abc324b1de2a67b0acf455a8975579b22ffe0a5dcb50f0291b34ad208f0
 [[activity]]
 id = "VA-CLI-0028-01"
 requirement = "RQTK-CLI-0028"
-requirement_hash = "v1:baf7acd26f062d107f601bca053b56cc5f175bb2db7e0b8ec5f13c95d4a037f5"
+requirement_hash = "v1:0c583cfab64ad88f2ec5cf4501db9a7059dae20acc2ac2553226864a16f2de39"
 outcome = "passed"
 tests = [
     "crates/rqtk/tests/schemas.rs::every_json_document_validates_against_its_schema",
     "crates/rqtk/tests/schemas.rs::published_schemas_are_current",
 ]
-commit = "f68e841b8c04a091e89a9c2167f84430c934152a"
+commit = "b89187ffec2825e5252efd728ab88b87cb5ad9f5"
 tests_hash = "4937179b871b344c+840fdd3fd3e7f02a"
+unchanged_tests = true
 
 [activity.upstream]
 NEED-0003 = "v1:15126426291002770867f850f31b3adda90a4ee23a7cfb5f06fd6a2a04d9fecc"
@@ -2035,11 +2036,12 @@ RQTK-SYS-0002 = "v1:d8ba087f281bf257ed210576167c9189e8af1012e9a629a5341620eadef6
 [[activity]]
 id = "VA-SYS-0006-01"
 requirement = "RQTK-SYS-0006"
-requirement_hash = "v1:8abc324b1de2a67b0acf455a8975579b22ffe0a5dcb50f0291b34ad208f0c086"
+requirement_hash = "v1:d079f6d268dec474e9b7a35fde419057dd732aff9a02f51897b1ec0eaff1df00"
 outcome = "passed"
 tests = ["crates/rqtk/tests/e2e_interfaces.rs::systems_expose_and_consume_interfaces_through_releases"]
-commit = "ce3dcd4a3ba650b7d3e7832b97e8ce8692231c24"
+commit = "b89187ffec2825e5252efd728ab88b87cb5ad9f5"
 tests_hash = "37947c53a1ca5cab"
+unchanged_tests = true
 
 [activity.upstream]
 NEED-0004 = "v1:204d60a5b67fdedb914ace53324abae2c271f879b1b81382c32ed43e49d142c5"
