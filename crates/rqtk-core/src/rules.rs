@@ -61,6 +61,7 @@ pub const RULES: &[Rule] = &[
     Rule { code: "RQ044", severity: W, summary: "user requirement satisfies no need", fix: "Add the need it serves to `trace.satisfies`, or create the need with `rqtk add-need`." },
     Rule { code: "RQ045", severity: W, summary: "system requirement satisfies a need directly although the project has user requirements", fix: "Move the need to the user requirement it serves, and list that user requirement in `trace.parents`." },
     Rule { code: "RQ046", severity: W, summary: "system requirement has no user requirement as a parent", fix: "Add the user requirement it derives from to `trace.parents`." },
+    Rule { code: "RQ047", severity: E, summary: "interface source is malformed, or its path does not name another tree of the repository", fix: "Give `[interfaces.<alias>]` either `git` and `ref`, or `path`: the directory holding another tree's `.rqtk/`, relative to this tree and inside the same git working tree." },
     Rule { code: "RQ100", severity: E, summary: "file could not be read or parsed (syntax error, unknown or missing field)", fix: "Fix the TOML at the reported line; `rqtk schema <kind>` lists the allowed fields." },
     Rule { code: "RQ101", severity: E, summary: "ID is defined in more than one file", fix: "Give one of the items a new ID and rename its file to match." },
     Rule { code: "RQ102", severity: E, summary: "file name does not match the ID it contains", fix: "Rename the file to `<ID>.toml`." },

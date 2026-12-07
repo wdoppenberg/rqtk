@@ -1,0 +1,22 @@
+id = "RQTK-CLI-0037"
+title = "Declare a path source"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk interfaces add <alias> --path <dir> shall record the alias with its path, relative to the consuming tree, under `[interfaces.<alias>]` in `.rqtk/config.toml`."
+rationale = "The same command declares both kinds of source; a relative path keeps the configuration valid in every checkout."
+
+[trace]
+parents = ["RQTK-SYS-0008"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "The config gains the alias with a relative path and nothing is vendored."
+
+[[verification.activities]]
+id = "VA-CLI-0037-01"
+name = "interfaces add --path"

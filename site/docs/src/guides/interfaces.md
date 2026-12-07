@@ -94,6 +94,27 @@ From then on:
 
 `rqtk context users:USR-SYS-0007` shows a vendored requirement and who consumes it. Commands that change requirements (`review`, `open`, `add-activity`) refuse vendored IDs, and no command except `interfaces sync` and `interfaces remove` writes under `.rqtk/vendor/`.
 
+## Trees in the same repository
+
+A repository can hold several requirement trees, each with its own `.rqtk/`: one per service in a monorepo, for example. One tree consumes another's interfaces through a **path source**:
+
+```sh
+cd services/portal
+rqtk interfaces add billing --path ../billing
+```
+
+```toml
+# services/portal/.rqtk/config.toml
+[interfaces.billing]
+path = "../billing"   # the directory holding the other tree's .rqtk/, relative to this one
+```
+
+Both trees are always at the same commit, so a path source has no `ref`, nothing to sync and nothing vendored: every command reads the other tree's interface requirements in place, with their hash and the status that tree computes. Tracing, review debt and `rqtk impact` work as for a repository. `rqtk impact <base>` compares the other tree at `<base>` with its files now.
+
+- The path must be relative and stay inside the git working tree, and the directory must hold a `.rqtk/config.toml` ([RQ047](../reference/lint-rules.md#rq047)). A source with both `path` and `git`/`ref`, or neither, is RQ047 too.
+- The other tree is read without its own interface sources, so two trees may consume each other.
+- `rqtk interfaces sync` skips path sources, and a vendored snapshot or lockfile entry for one is [RQ041](../reference/lint-rules.md#rq041).
+
 ## Cycles and self-references
 
 Two systems may consume each other, for example an API in one direction and a webhook back, and longer rings work the same way. Each side pins the other independently and `sync` never follows a provider's own dependencies, so a cycle can't loop. A change makes Suspect the requirements that consume it and their descendants, just as a changed parent does, and nothing in the repository it came from. It reaches another repository only when a consumer changes *its own* interface and publishes a new version, so nothing echoes back to where it started. Cross-repository cycles are not trace cycles: [RQ017](../reference/lint-rules.md#rq017) only looks at links within one repository.

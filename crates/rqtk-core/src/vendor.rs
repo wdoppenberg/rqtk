@@ -6,9 +6,14 @@
 //! provider's verification status in `status.toml`. The lockfile records the commit each
 //! alias resolved to and the hash of every vendored file. Everything here reads only those
 //! committed files: nothing touches the network, and nothing vendored is executed.
+//!
+//! A path source (`[interfaces.<alias>] path = "…"`) names another requirement tree of the
+//! same git repository instead. It has no snapshot and no lockfile entry: its interface
+//! requirements are read from that tree's files on every load, without the tree's own
+//! interface sources, so trees may consume each other.
 
 use crate::diagnostic::Diagnostic;
-use crate::model::{Config, Requirement, RequirementId};
+use crate::model::{Config, Requirement, RequirementId, SourceKind};
 use crate::repository::CONFIG_PATH;
 use crate::spec::normalize_line_endings;
 use serde::{Deserialize, Serialize};
@@ -128,6 +133,8 @@ pub struct Vendored {
     pub lock: Option<Lockfile>,
     /// Vendored requirements by alias, then ID.
     pub requirements: BTreeMap<String, BTreeMap<RequirementId, VendoredRequirement>>,
+    /// Aliases of path sources whose tree was read.
+    pub paths: BTreeSet<String>,
     pub diagnostics: Vec<Diagnostic>,
 }
 
@@ -143,17 +150,25 @@ impl Vendored {
             .is_some_and(|l| l.sources.contains_key(alias))
     }
 
+    /// Whether `alias`'s interface requirements were read: a synced snapshot, or a path
+    /// source's tree. Only then does a missing requirement mean it is gone.
+    pub fn is_readable(&self, alias: &str) -> bool {
+        self.is_synced(alias) || self.paths.contains(alias)
+    }
+
     pub fn iter(&self) -> impl Iterator<Item = &VendoredRequirement> {
         self.requirements.values().flat_map(BTreeMap::values)
     }
 }
 
-/// Load the lockfile and every snapshot below `repo_root`, checking them against each other
-/// and against `config`.
-pub fn load(repo_root: &Path, config: &Config) -> Vendored {
+/// Load the lockfile, every snapshot below `repo_root` and every path source's tree,
+/// checking them against each other and against `config`. `git` bounds path sources: they
+/// must stay inside its working tree.
+pub fn load(repo_root: &Path, config: &Config, git: &crate::git::GitContext) -> Vendored {
     let mut out = Vendored::default();
     let lock_path = Lockfile::path(repo_root);
     let vendor_root = repo_root.join(VENDOR_DIR);
+    let config_path = repo_root.join(CONFIG_PATH);
     match Lockfile::read(repo_root) {
         Ok(lock) => out.lock = lock,
         Err(e) => out
@@ -162,38 +177,72 @@ pub fn load(repo_root: &Path, config: &Config) -> Vendored {
     }
     let empty = Lockfile::default();
     let lock = out.lock.clone().unwrap_or(empty);
-
-    // RQ041: config and lockfile must describe the same sources.
-    for (alias, source) in &config.interfaces {
-        match lock.sources.get(alias) {
-            None => out.diagnostics.push(
-                Diagnostic::new(
-                    "RQ041",
-                    format!(
-                        "interface source `{alias}` has not been synced; run `rqtk interfaces sync {alias}`"
-                    ),
-                )
-                .file(repo_root.join(CONFIG_PATH)),
-            ),
-            Some(locked) if locked.git != source.git || locked.reference != source.reference => {
-                out.diagnostics.push(
-                    Diagnostic::new(
-                        "RQ041",
-                        format!(
-                            "interface source `{alias}` is configured as {} @ {} but the lockfile has {} @ {}; run `rqtk interfaces sync {alias}`",
-                            source.git, source.reference, locked.git, locked.reference
-                        ),
-                    )
-                    .file(&lock_path),
-                )
-            }
-            Some(_) => {}
-        }
-    }
     let mut on_disk: BTreeSet<String> = BTreeSet::new();
     if let Ok(entries) = std::fs::read_dir(&vendor_root) {
         for entry in entries.flatten() {
             on_disk.insert(entry.file_name().to_string_lossy().into_owned());
+        }
+    }
+
+    for (alias, source) in &config.interfaces {
+        match source.kind() {
+            // RQ047: a source is either a git URL and ref, or a path.
+            Err(why) => out.diagnostics.push(
+                Diagnostic::new("RQ047", format!("interface source `{alias}` {why}"))
+                    .file(&config_path),
+            ),
+            Ok(SourceKind::Path(rel)) => {
+                // RQ041: a path source is read in place, never vendored.
+                if lock.sources.contains_key(alias) || on_disk.contains(alias) {
+                    out.diagnostics.push(
+                        Diagnostic::new(
+                            "RQ041",
+                            format!(
+                                "`{alias}` is a path source, read in place, but has a vendored snapshot or lockfile entry; delete .rqtk/vendor/{alias} and its entry in the lockfile"
+                            ),
+                        )
+                        .file(&lock_path),
+                    );
+                }
+                match load_path_source(repo_root, alias, rel, git) {
+                    Ok(requirements) => {
+                        out.paths.insert(alias.clone());
+                        out.requirements.insert(alias.clone(), requirements);
+                    }
+                    Err(why) => out.diagnostics.push(
+                        Diagnostic::new(
+                            "RQ047",
+                            format!("interface source `{alias}`: path `{rel}` {why}"),
+                        )
+                        .file(&config_path),
+                    ),
+                }
+            }
+            // RQ041: config and lockfile must describe the same sources.
+            Ok(SourceKind::Git { url, reference }) => match lock.sources.get(alias) {
+                None => out.diagnostics.push(
+                    Diagnostic::new(
+                        "RQ041",
+                        format!(
+                            "interface source `{alias}` has not been synced; run `rqtk interfaces sync {alias}`"
+                        ),
+                    )
+                    .file(&config_path),
+                ),
+                Some(locked) if locked.git != url || locked.reference != reference => {
+                    out.diagnostics.push(
+                        Diagnostic::new(
+                            "RQ041",
+                            format!(
+                                "interface source `{alias}` is configured as {url} @ {reference} but the lockfile has {} @ {}; run `rqtk interfaces sync {alias}`",
+                                locked.git, locked.reference
+                            ),
+                        )
+                        .file(&lock_path),
+                    )
+                }
+                Some(_) => {}
+            },
         }
     }
     let orphans: BTreeSet<&String> = lock.sources.keys().chain(&on_disk).collect();
@@ -212,6 +261,9 @@ pub fn load(repo_root: &Path, config: &Config) -> Vendored {
     }
 
     for (alias, locked) in &lock.sources {
+        if out.paths.contains(alias) || config.interfaces.get(alias).is_some_and(|s| s.is_path()) {
+            continue;
+        }
         if locked.ref_kind == RefKind::Branch {
             out.diagnostics.push(
                 Diagnostic::new(
@@ -221,7 +273,7 @@ pub fn load(repo_root: &Path, config: &Config) -> Vendored {
                         locked.reference
                     ),
                 )
-                .file(repo_root.join(CONFIG_PATH)),
+                .file(&config_path),
             );
         }
         let dir = vendor_root.join(alias);
@@ -231,6 +283,69 @@ pub fn load(repo_root: &Path, config: &Config) -> Vendored {
         out.requirements.insert(alias.clone(), requirements);
     }
     out
+}
+
+/// The interface requirements of the tree at `rel` (relative to `repo_root`), read in
+/// place with their content hash and the verification status that tree computes, or why
+/// the path names no other tree of this repository. The tree's own interface sources are
+/// not read.
+pub fn load_path_source(
+    repo_root: &Path,
+    alias: &str,
+    rel: &str,
+    git: &crate::git::GitContext,
+) -> Result<BTreeMap<RequirementId, VendoredRequirement>, String> {
+    let path = Path::new(rel);
+    if path.has_root() || path.is_absolute() {
+        return Err("is absolute; give it relative to this tree".into());
+    }
+    if !git.is_repository() {
+        return Err("cannot be read outside a git repository".into());
+    }
+    let canonical = |p: &Path| p.canonicalize();
+    let target = canonical(&repo_root.join(path)).map_err(|_| "does not exist".to_owned())?;
+    let bound = canonical(&git.workdir).map_err(|e| e.to_string())?;
+    if !target.starts_with(&bound) {
+        return Err("resolves outside this git working tree".into());
+    }
+    if canonical(repo_root).is_ok_and(|own| own == target) {
+        return Err("names this tree itself".into());
+    }
+    if !target.join(CONFIG_PATH).is_file() {
+        return Err(format!("has no {CONFIG_PATH}; it is not an rqtk tree"));
+    }
+    let loaded =
+        crate::repository::RequirementSet::load_without_interfaces(target.clone(), git.clone())
+            .map_err(|e| format!("cannot be loaded: {e}"))?;
+    let (set, _) = loaded.validate();
+    let links = crate::scan::scan(&target, &set.config().scan)
+        .map_err(|e| format!("cannot be scanned: {e}"))?;
+    let evidence = crate::evidence::Evidence::load(&target)
+        .map_err(|e| format!("has unreadable evidence: {e}"))?;
+    let statuses = set.verification_status(&links, &evidence);
+    Ok(set
+        .requirements()
+        .iter()
+        .filter(|(_, r)| r.interface.is_some())
+        .map(|(id, r)| {
+            // As the consumer names it: under `rel`, not the canonical path.
+            let path = set
+                .path_of(&crate::model::EntityRef::Requirement(id.clone()))
+                .and_then(|p| p.strip_prefix(&target).ok())
+                .map(|p| repo_root.join(path).join(p))
+                .unwrap_or_default();
+            (
+                id.clone(),
+                VendoredRequirement {
+                    alias: alias.to_owned(),
+                    requirement: r.clone(),
+                    hash: set.content_hash(id),
+                    provider_status: statuses.get(id).map(|s| s.status),
+                    path,
+                },
+            )
+        })
+        .collect())
 }
 
 /// RQ040: the files of a snapshot must be exactly those the lockfile lists, with their hashes.
@@ -334,7 +449,7 @@ pub(crate) fn load_snapshot(
     (out, issues)
 }
 
-/// Add `[interfaces.<alias>]` with `git` and `ref` to `.rqtk/config.toml`, keeping the
+/// Add `[interfaces.<alias>]` with `git` and `ref`, or `path`, to `.rqtk/config.toml`, keeping the
 /// rest of the file as it is.
 pub fn declare_source(
     repo_root: &Path,
@@ -352,8 +467,15 @@ pub fn declare_source(
             .as_table_mut()
             .expect("`interfaces` is a table in a parsed config");
         let mut table = toml_edit::Table::new();
-        table.insert("git", toml_edit::value(&source.git));
-        table.insert("ref", toml_edit::value(&source.reference));
+        for (key, value) in [
+            ("git", &source.git),
+            ("ref", &source.reference),
+            ("path", &source.path),
+        ] {
+            if let Some(value) = value {
+                table.insert(key, toml_edit::value(value));
+            }
+        }
         interfaces.insert(alias, toml_edit::Item::Table(table));
     })?;
     Ok(())

@@ -1,0 +1,22 @@
+id = "RQTK-CLI-0039"
+title = "Impact of a changed sibling interface"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk impact shall list the interface requirements of each path source whose content hash differs between the given revision and the working tree, and the consumer requirements affected by them."
+rationale = "A path source has no lockfile to diff, so impact compares the other tree itself at both points."
+
+[trace]
+parents = ["RQTK-SYS-0008"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "Changing a sibling's interface requirement after a commit makes impact list it and its consumers."
+
+[[verification.activities]]
+id = "VA-CLI-0039-01"
+name = "Impact of a sibling change"

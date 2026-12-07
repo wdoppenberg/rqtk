@@ -101,15 +101,69 @@ pub struct Config {
     pub interfaces: BTreeMap<String, InterfaceSource>,
 }
 
-/// A provider repository whose interface requirements this repository consumes.
+/// A provider whose interface requirements this repository consumes: another repository,
+/// given by `git` and `ref`, or another requirement tree of the same repository, given by
+/// `path`. Lint reports a source that gives both or neither (RQ047); use
+/// [`InterfaceSource::kind`] to read one.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct InterfaceSource {
     /// Git URL of the provider repository (`https://…` or `ssh://…` / `user@host:path`).
-    pub git: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub git: Option<String>,
     /// Tag, commit SHA or branch to pin. The lockfile records the commit it resolved to.
-    #[serde(rename = "ref")]
-    pub reference: String,
+    #[serde(rename = "ref", default, skip_serializing_if = "Option::is_none")]
+    pub reference: Option<String>,
+    /// Another requirement tree in the same git repository: the directory holding its
+    /// `.rqtk/`, relative to the directory holding this tree's `.rqtk/`. It is read in place,
+    /// at the same commit, so it is neither pinned nor vendored.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub path: Option<String>,
+}
+
+/// What an [`InterfaceSource`] names, once checked.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SourceKind<'a> {
+    /// Another repository, synced into `.rqtk/vendor/` at a pinned commit.
+    Git { url: &'a str, reference: &'a str },
+    /// Another tree of this repository, read in place.
+    Path(&'a str),
+}
+
+impl InterfaceSource {
+    pub fn git(url: impl Into<String>, reference: impl Into<String>) -> Self {
+        Self {
+            git: Some(url.into()),
+            reference: Some(reference.into()),
+            path: None,
+        }
+    }
+
+    pub fn path(path: impl Into<String>) -> Self {
+        Self {
+            git: None,
+            reference: None,
+            path: Some(path.into()),
+        }
+    }
+
+    /// The kind of source, or why the table names none or several.
+    pub fn kind(&self) -> Result<SourceKind<'_>, String> {
+        match (&self.git, &self.reference, &self.path) {
+            (Some(url), Some(reference), None) => Ok(SourceKind::Git { url, reference }),
+            (None, None, Some(path)) => Ok(SourceKind::Path(path)),
+            (_, _, Some(_)) => {
+                Err("gives both `path` and `git`/`ref`; a source is one or the other".into())
+            }
+            (Some(_), None, None) => Err("gives `git` without `ref`".into()),
+            (None, Some(_), None) => Err("gives `ref` without `git`".into()),
+            (None, None, None) => Err("gives neither `git` and `ref` nor `path`".into()),
+        }
+    }
+
+    pub fn is_path(&self) -> bool {
+        matches!(self.kind(), Ok(SourceKind::Path(_)))
+    }
 }
 
 impl Config {

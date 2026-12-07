@@ -6,18 +6,34 @@
           "type": "string"
         },
         "commit": {
+          "description": "The commit a git source is synced to; `null` for a path source or one not synced.",
           "type": [
             "string",
             "null"
           ]
         },
         "git": {
-          "type": "string"
+          "description": "The provider's git URL; `null` for a path source.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Another tree of this repository, relative to this one; `null` for a git source.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "ref": {
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "requirements": {
+          "description": "Interface requirements vendored, or read from a path source's tree.",
           "format": "uint",
           "minimum": 0,
           "type": "integer"
@@ -27,6 +43,7 @@
         "alias",
         "git",
         "ref",
+        "path",
         "commit",
         "requirements"
       ],
