@@ -1,0 +1,22 @@
+id = "RQTK-CORE-0035"
+title = "No snapshot for path sources"
+category = "CORE"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk shall keep no vendored snapshot or lockfile entry for a path source, rqtk lint shall report one that exists, and rqtk interfaces sync shall skip path sources."
+rationale = "The other tree is already in the repository; a copy of it could only drift."
+
+[trace]
+parents = ["RQTK-SYS-0008"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Unit"
+phase = "Development"
+success_criteria = "Sync writes nothing for a path source; a snapshot or lockfile entry for one is a lint error."
+
+[[verification.activities]]
+id = "VA-CORE-0035-01"
+name = "Sync skips path sources"

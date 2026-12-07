@@ -1,0 +1,9 @@
+id = "NEED-0009"
+title = "Several systems in one repository"
+state = "Draft"
+stakeholders = [
+    "STK-001",
+    "STK-003",
+]
+statement = "Engineers who keep several systems in one repository need each system's requirements kept as their own tree, traced to the interfaces of the others."
+rationale = "Monorepos hold many services and libraries; one tree for all of them mixes their requirements, and separate trees today can only reach each other through git pins and vendored copies of their own repository."

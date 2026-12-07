@@ -1526,3 +1526,343 @@ fn list_shows_every_alias() {
         .stdout(predicate::str::contains("users"))
         .stdout(predicate::str::contains("not synced"));
 }
+
+// ── path sources: trees in the same repository ──────────────────────────────
+
+/// One git repository with two trees: `users/` provides `USR-SYS-0001` (an OpenAPI
+/// interface), and `app/` consumes it through a path source declared with
+/// `rqtk interfaces add users --path ../users`. Committed.
+struct Mono {
+    _dir: tempfile::TempDir,
+    root: PathBuf,
+}
+
+impl Mono {
+    fn new() -> Self {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("mono");
+        let m = Self { _dir: dir, root };
+        for (tree, prefix) in [("users", "USR"), ("app", "REQ")] {
+            m.write(
+                &format!("{tree}/.rqtk/config.toml"),
+                &config(tree, prefix, r#""Functional", "Interface""#),
+            );
+            fs::create_dir_all(m.tree(tree).join(".rqtk/requirements/SYS")).unwrap();
+        }
+        git(&m.root, &["init", "-q"]);
+        m.write("users/api/openapi.yaml", API).req(
+            "users",
+            "USR-SYS-0001",
+            "Interface",
+            "The user service shall expose GET /users/{id} returning a User.",
+            GET_USER,
+        );
+        m.req(
+            "app",
+            "REQ-SYS-0001",
+            "Functional",
+            "The app shall show a user's profile.",
+            "\n[trace]\nconsumes = [\"users:USR-SYS-0001\"]\n",
+        );
+        rqtk(&m.tree("app"))
+            .args(["interfaces", "add", "users", "--path", "../users"])
+            .assert()
+            .success();
+        m.commit("two trees");
+        m
+    }
+
+    fn tree(&self, name: &str) -> PathBuf {
+        self.root.join(name)
+    }
+
+    fn write(&self, rel: &str, text: &str) -> &Self {
+        let path = self.root.join(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, text).unwrap();
+        self
+    }
+
+    fn req(&self, tree: &str, id: &str, req_type: &str, statement: &str, extra: &str) -> &Self {
+        self.write(
+            &format!("{tree}/.rqtk/requirements/SYS/{id}.toml"),
+            &requirement(id, req_type, statement, extra),
+        )
+    }
+
+    fn commit(&self, message: &str) -> &Self {
+        git(&self.root, &["add", "-A"]);
+        git(
+            &self.root,
+            &["commit", "-q", "--allow-empty", "-m", message],
+        );
+        self
+    }
+
+    /// Replace `[interfaces.users]` in the app tree's config with `table`.
+    fn source(&self, table: &str) -> &Self {
+        let path = "app/.rqtk/config.toml";
+        let text = fs::read_to_string(self.root.join(path)).unwrap();
+        let start = text.find("[interfaces.users]").expect("declared");
+        self.write(
+            path,
+            &format!("{}[interfaces.users]\n{table}\n", &text[..start]),
+        )
+    }
+}
+
+#[verifies("VA-CLI-0037-01")]
+#[test]
+fn interfaces_add_path_records_a_relative_path_and_vendors_nothing() {
+    let m = Mono::new();
+    let app = m.tree("app");
+    let config = fs::read_to_string(app.join(".rqtk/config.toml")).unwrap();
+    assert!(
+        config.contains("[interfaces.users]\npath = \"../users\"\n"),
+        "{config}"
+    );
+    assert!(!config.contains("git ="), "{config}");
+    assert!(!app.join(".rqtk/vendor").exists());
+    assert!(!app.join(".rqtk/interfaces.lock").exists());
+    // The JSON report names the path.
+    let report = json(rqtk(&app).args([
+        "interfaces",
+        "add",
+        "orders",
+        "--path",
+        "../users",
+        "--dry-run",
+    ]));
+    assert_eq!(report["path"], "../users", "{report}");
+    assert_eq!(report["git"], Value::Null, "{report}");
+}
+
+#[verifies("VA-SYS-0008-01")]
+#[verifies("VA-CORE-0034-01")]
+#[test]
+fn a_sibling_tree_is_consumed_in_place_with_review_debt() {
+    let m = Mono::new();
+    let app = m.tree("app");
+    assert!(lint_codes(&app).is_empty(), "{:?}", lint_codes(&app));
+
+    // The consumer sees the interface, and the provider's own verdict on it.
+    let context = json(rqtk(&app).args(["context", "users:USR-SYS-0001"]));
+    assert_eq!(
+        context["path"], "../users/.rqtk/requirements/SYS/USR-SYS-0001.toml",
+        "relative to the consuming tree, like a vendored file: {context}"
+    );
+    assert_eq!(
+        context["requirement"]["statement"],
+        "The user service shall expose GET /users/{id} returning a User.",
+        "{context}"
+    );
+    let provider = status_of(&m.tree("users"), "USR-SYS-0001")["status"].clone();
+    let consumed = json(rqtk(&app).args(["context", "REQ-SYS-0001"]));
+    assert_eq!(
+        consumed["consumes"][0]["provider_status"], provider,
+        "{consumed}"
+    );
+
+    // Verified, then the consumed operation's schema changes in the other tree.
+    m.write(
+        "app/tests/app.rs",
+        "#[verifies(\"VA-SYS-0001-01\")]\n#[test]\nfn shows_profile() {}\n",
+    );
+    let junit = m.root.join("junit.xml");
+    fs::write(
+        &junit,
+        "<?xml version=\"1.0\"?><testsuites><testsuite name=\"t\">\
+         <testcase classname=\"app\" name=\"shows_profile\"/></testsuite></testsuites>",
+    )
+    .unwrap();
+    rqtk(&app)
+        .args(["verify", "--results"])
+        .arg(&junit)
+        .assert()
+        .success();
+    assert_eq!(status_of(&app, "REQ-SYS-0001")["status"], "verified");
+    m.write(
+        "users/api/openapi.yaml",
+        &API.replace("id: {type: string}", "id: {type: integer}"),
+    );
+    let status = status_of(&app, "REQ-SYS-0001");
+    assert_eq!(status["status"], "suspect", "{status}");
+    assert_eq!(status["suspect_reasons"][0]["reason"], "upstream_changed");
+    assert_eq!(
+        status["suspect_reasons"][0]["items"][0],
+        "users:USR-SYS-0001"
+    );
+    rqtk(&app)
+        .args(["review", "REQ-SYS-0001", "--note", "still fits"])
+        .assert()
+        .success();
+    assert_eq!(status_of(&app, "REQ-SYS-0001")["status"], "verified");
+
+    // Nothing was vendored along the way.
+    assert!(!app.join(".rqtk/vendor").exists());
+    assert!(!app.join(".rqtk/interfaces.lock").exists());
+}
+
+#[verifies("VA-CORE-0034-02")]
+#[test]
+fn trees_that_consume_each_other_load() {
+    let m = Mono::new();
+    m.req(
+        "app",
+        "REQ-SYS-0002",
+        "Interface",
+        "The app shall accept user webhooks at POST /hooks/users.",
+        "\n[interface]\n[[interface.specs]]\nformat = \"other\"\npath = \"hooks.txt\"\n",
+    )
+    .write("app/hooks.txt", "POST /hooks/users\n")
+    .req(
+        "users",
+        "USR-SYS-0002",
+        "Functional",
+        "The user service shall notify the app of changed users.",
+        "\n[trace]\nconsumes = [\"app:REQ-SYS-0002\"]\n",
+    );
+    rqtk(&m.tree("users"))
+        .args(["interfaces", "add", "app", "--path", "../app"])
+        .assert()
+        .success();
+    assert!(
+        lint_codes(&m.tree("users")).is_empty(),
+        "{:?}",
+        lint_codes(&m.tree("users"))
+    );
+    assert!(
+        lint_codes(&m.tree("app")).is_empty(),
+        "{:?}",
+        lint_codes(&m.tree("app"))
+    );
+    let consumed = json(rqtk(&m.tree("users")).args(["context", "app:REQ-SYS-0002"]));
+    assert_eq!(consumed["id"], "app:REQ-SYS-0002", "{consumed}");
+}
+
+#[verifies("VA-CORE-0032-01")]
+#[test]
+fn a_source_needs_either_a_path_or_a_git_url_and_ref() {
+    let m = Mono::new();
+    let app = m.tree("app");
+    for (table, why) in [
+        (
+            "path = \"../users\"\ngit = \"https://example.com/users\"\nref = \"v1\"",
+            "both",
+        ),
+        ("", "neither"),
+        ("git = \"https://example.com/users\"", "git without ref"),
+    ] {
+        m.source(table);
+        assert_eq!(lint_codes(&app), ["RQ047"], "{why}");
+    }
+    m.source("path = \"../users\"");
+    assert!(lint_codes(&app).is_empty());
+}
+
+#[verifies("VA-CORE-0033-01")]
+#[test]
+fn a_path_source_must_name_a_tree_inside_the_repository() {
+    let m = Mono::new();
+    let app = m.tree("app");
+    let outside = tempfile::tempdir().unwrap();
+    fs::create_dir_all(outside.path().join(".rqtk")).unwrap();
+    fs::copy(
+        m.tree("users").join(".rqtk/config.toml"),
+        outside.path().join(".rqtk/config.toml"),
+    )
+    .unwrap();
+    let absolute = outside.path().display().to_string();
+    let escaping = format!(
+        "{}{}",
+        "../".repeat(m.root.components().count() + 1),
+        absolute.trim_start_matches('/')
+    );
+    fs::create_dir_all(m.root.join("docs")).unwrap();
+    for (path, why) in [
+        (absolute.as_str(), "absolute"),
+        (escaping.as_str(), "outside the working tree"),
+        ("../docs", "not a tree"),
+        ("../missing", "missing"),
+    ] {
+        m.source(&format!("path = {path:?}"));
+        let codes = lint_codes(&app);
+        assert!(codes.contains(&"RQ047".to_owned()), "{why}: {codes:?}");
+        // Nothing was read, so the consumed requirement is not there either.
+        let consumed = json(rqtk(&app).args(["context", "REQ-SYS-0001"]));
+        assert_eq!(
+            consumed["consumes"][0]["resolved"], false,
+            "{why}: {consumed}"
+        );
+    }
+}
+
+#[verifies("VA-CORE-0035-01")]
+#[test]
+fn sync_skips_path_sources_and_lint_rejects_a_snapshot_of_one() {
+    let m = Mono::new();
+    let app = m.tree("app");
+    rqtk(&app).args(["interfaces", "sync"]).assert().success();
+    assert!(!app.join(".rqtk/vendor").exists());
+    assert!(!app.join(".rqtk/interfaces.lock").exists());
+
+    m.write("app/.rqtk/vendor/users/requirements/USR-SYS-0001.toml", "");
+    assert_eq!(lint_codes(&app), ["RQ041"], "a snapshot of a path source");
+    fs::remove_dir_all(app.join(".rqtk/vendor")).unwrap();
+    m.write(
+        "app/.rqtk/interfaces.lock",
+        "version = 1\n[sources.users]\ngit = \"https://example.com/users\"\nref = \"v1\"\nref_kind = \"tag\"\ncommit = \"0000000000000000000000000000000000000000\"\n",
+    );
+    assert!(
+        lint_codes(&app).contains(&"RQ041".to_owned()),
+        "a lockfile entry for one"
+    );
+}
+
+#[verifies("VA-CLI-0038-01")]
+#[test]
+fn interfaces_list_shows_path_sources() {
+    let m = Mono::new();
+    let app = m.tree("app");
+    let report = json(rqtk(&app).args(["interfaces", "list"]));
+    let source = &report["sources"][0];
+    assert_eq!(source["alias"], "users", "{report}");
+    assert_eq!(source["path"], "../users", "{report}");
+    assert_eq!(source["requirements"], 1, "{report}");
+    rqtk(&app)
+        .args(["interfaces", "list"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("../users"));
+}
+
+#[verifies("VA-CLI-0039-01")]
+#[test]
+fn impact_sees_a_changed_sibling_interface() {
+    let m = Mono::new();
+    let app = m.tree("app");
+    let impact = json(rqtk(&app).args(["impact", "HEAD"]));
+    assert_eq!(impact["interfaces"], serde_json::json!([]), "{impact}");
+
+    m.write(
+        "users/api/openapi.yaml",
+        &API.replace("id: {type: string}", "id: {type: integer}"),
+    );
+    let impact = json(rqtk(&app).args(["impact", "HEAD"]));
+    assert_eq!(
+        impact["interfaces"][0]["id"], "users:USR-SYS-0001",
+        "{impact}"
+    );
+    assert_eq!(impact["interfaces"][0]["change"], "semantic", "{impact}");
+    assert_eq!(impact["downstream"][0]["id"], "REQ-SYS-0001", "{impact}");
+
+    // Committed, the change is part of HEAD and no longer pending.
+    m.commit("integer ids");
+    let impact = json(rqtk(&app).args(["impact", "HEAD"]));
+    assert_eq!(impact["interfaces"], serde_json::json!([]), "{impact}");
+    let impact = json(rqtk(&app).args(["impact", "HEAD~1"]));
+    assert_eq!(
+        impact["interfaces"][0]["id"], "users:USR-SYS-0001",
+        "{impact}"
+    );
+}

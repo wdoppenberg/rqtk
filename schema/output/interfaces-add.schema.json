@@ -6,17 +6,35 @@
       "type": "string"
     },
     "git": {
-      "type": "string"
+      "description": "The provider's git URL; `null` for a path source.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "path": {
+      "description": "Another tree of this repository, relative to this one; `null` for a git source.",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "ref": {
-      "type": "string"
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "schema": {
       "const": "rqtk/interfaces-add/2",
       "type": "string"
     },
     "warning": {
-      "type": "string"
+      "description": "Set for a git source, whose content comes from someone else.",
+      "type": [
+        "string",
+        "null"
+      ]
     },
     "written": {
       "type": "boolean"
@@ -27,6 +45,7 @@
     "alias",
     "git",
     "ref",
+    "path",
     "written",
     "warning"
   ],

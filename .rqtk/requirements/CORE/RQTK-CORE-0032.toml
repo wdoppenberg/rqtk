@@ -1,0 +1,22 @@
+id = "RQTK-CORE-0032"
+title = "Path interface sources"
+category = "CORE"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk shall accept an interface source given as `path`, relative to the directory that holds the consuming tree's `.rqtk/`, in place of `git` and `ref`, and rqtk lint shall report an error for a source that gives both or neither."
+rationale = "A path names a tree at the same commit, so a ref has nothing to pin; giving both would leave it unclear which one lint reads."
+
+[trace]
+parents = ["RQTK-SYS-0008"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Unit"
+phase = "Development"
+success_criteria = "A path source loads; a source with both or neither is a lint error."
+
+[[verification.activities]]
+id = "VA-CORE-0032-01"
+name = "Path, git, both and neither"

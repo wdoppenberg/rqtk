@@ -1,0 +1,22 @@
+id = "RQTK-CLI-0038"
+title = "List path sources"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk interfaces list shall print each path source with its path and the number of interface requirements it provides."
+rationale = "Engineers and agents see every source a tree consumes in one place, whatever its kind."
+
+[trace]
+parents = ["RQTK-SYS-0008"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "A path source is listed with its path and count."
+
+[[verification.activities]]
+id = "VA-CLI-0038-01"
+name = "interfaces list shows path sources"

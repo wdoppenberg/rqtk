@@ -141,6 +141,18 @@ impl RequirementSet<Loaded> {
     /// repository's own, or a [`GitContext::snapshot`] when `repo_root` holds a commit's
     /// extracted tree.
     pub fn load_with_git(repo_root: PathBuf, git: GitContext) -> Result<Self, RqtkError> {
+        Self::load_tree(repo_root, git, true)
+    }
+
+    /// Load a tree without its interface sources: how a path source reads another tree.
+    pub(crate) fn load_without_interfaces(
+        repo_root: PathBuf,
+        git: GitContext,
+    ) -> Result<Self, RqtkError> {
+        Self::load_tree(repo_root, git, false)
+    }
+
+    fn load_tree(repo_root: PathBuf, git: GitContext, interfaces: bool) -> Result<Self, RqtkError> {
         let config_path = repo_root.join(CONFIG_PATH);
         let config = load_config(&config_path)?;
 
@@ -200,7 +212,11 @@ impl RequirementSet<Loaded> {
                 ))
             })
             .collect();
-        let vendored = crate::vendor::load(&repo_root, &config);
+        let vendored = if interfaces {
+            crate::vendor::load(&repo_root, &config, &git)
+        } else {
+            crate::vendor::Vendored::default()
+        };
 
         Ok(Self {
             specs,
@@ -530,13 +546,14 @@ impl RequirementSet<Loaded> {
                             "consumes link `{consumed}` names undeclared interface source `{alias}`; add it with `rqtk interfaces add`"
                         ),
                     ));
-                } else if self.vendored.is_synced(alias) && self.vendored.get(alias, &id).is_none()
+                } else if self.vendored.is_readable(alias)
+                    && self.vendored.get(alias, &id).is_none()
                 {
                     issues.push(finding(
                         "RQ039",
                         "trace.consumes",
                         format!(
-                            "`{alias}` has no interface requirement `{id}` in its vendored snapshot; it may have been removed upstream"
+                            "`{alias}` has no interface requirement `{id}`; it may have been removed upstream"
                         ),
                     ));
                 }

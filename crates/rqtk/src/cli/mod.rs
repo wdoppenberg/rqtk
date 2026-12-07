@@ -289,15 +289,21 @@ enum Command {
 
 #[derive(Debug, Subcommand)]
 enum InterfacesCommand {
-    /// Declare a provider repository under an alias in `.rqtk/config.toml`.
+    /// Declare a provider under an alias in `.rqtk/config.toml`: a repository by URL and
+    /// ref, or another requirement tree of this repository by `--path`.
     Add {
         /// Local name for the provider, used in `consumes = ["<alias>:<ID>"]`.
         alias: String,
         /// Git URL of the provider: `https://…`, `ssh://…` or `user@host:path`.
-        url: String,
+        #[arg(required_unless_present = "path")]
+        url: Option<String>,
         /// Tag, commit SHA or branch to pin. Prefer a tag or SHA: a branch moves.
-        #[arg(long = "ref")]
-        reference: String,
+        #[arg(long = "ref", required_unless_present = "path")]
+        reference: Option<String>,
+        /// Another requirement tree of this repository: the directory holding its `.rqtk/`,
+        /// relative to this tree. Read in place; nothing is synced or vendored.
+        #[arg(long, conflicts_with_all = ["url", "reference", "allow_file_url"])]
+        path: Option<String>,
         /// Accept a `file://` URL or a local path.
         #[arg(long)]
         allow_file_url: bool,
@@ -624,14 +630,20 @@ fn run(ctx: &Ctx, command: Command) -> Result<Exit, CliError> {
             alias,
             url,
             reference,
+            path,
             allow_file_url,
             dry_run,
         }) => commands::interfaces::add(
             ctx,
             commands::interfaces::AddArgs {
                 alias,
-                url,
-                reference,
+                source: match path {
+                    Some(path) => rqtk_core::InterfaceSource::path(path),
+                    None => rqtk_core::InterfaceSource::git(
+                        url.expect("clap requires a URL without --path"),
+                        reference.expect("clap requires --ref without --path"),
+                    ),
+                },
                 allow_file_url,
                 dry_run,
             },

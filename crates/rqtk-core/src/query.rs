@@ -5,6 +5,7 @@
 use crate::diagnostic::Diagnostic;
 use crate::error::RqtkError;
 use crate::evidence::{ActivityEvidence, Evidence};
+use crate::git::GitContext;
 use crate::model::{
     ConsumedRef, EntityRef, Need, NeedId, Requirement, RequirementId, Stakeholder, StakeholderId,
 };
@@ -589,6 +590,55 @@ impl RequirementSet<Validated> {
             .diff_refs(from, to, &self.root, &self.repo_root, &known)
     }
 
+    /// The content hashes of each path source's interface requirements, as `<alias>:<ID>`,
+    /// at `base` and now. The other trees are read from `base`'s tree, extracted; a tree
+    /// that wasn't there or couldn't be read at `base` had none.
+    fn path_source_hashes(
+        &self,
+        base: &str,
+    ) -> Result<(BTreeMap<String, String>, BTreeMap<String, String>), RqtkError> {
+        let qualified =
+            |alias: &str, reqs: &BTreeMap<RequirementId, crate::vendor::VendoredRequirement>| {
+                reqs.iter()
+                    .map(|(id, v)| (format!("{alias}:{id}"), v.hash.clone()))
+                    .collect::<Vec<_>>()
+            };
+        let mut after = BTreeMap::new();
+        for alias in &self.vendored.paths {
+            if let Some(reqs) = self.vendored.requirements.get(alias) {
+                after.extend(qualified(alias, reqs));
+            }
+        }
+        let sources: Vec<(&String, &str)> = self
+            .config
+            .interfaces
+            .iter()
+            .filter_map(|(alias, s)| match s.kind() {
+                Ok(crate::model::SourceKind::Path(path)) => Some((alias, path)),
+                _ => None,
+            })
+            .collect();
+        let mut before = BTreeMap::new();
+        if sources.is_empty() {
+            return Ok((before, after));
+        }
+        let commit = self.git.resolve_commit(base)?;
+        let files = tempfile::tempdir().map_err(|source| RqtkError::Io {
+            path: std::env::temp_dir(),
+            source,
+        })?;
+        self.git.extract_commit(commit, files.path())?;
+        let repo = self.git.repository().expect("resolved a commit, so in git");
+        let snapshot = GitContext::snapshot(repo, files.path().to_path_buf(), commit);
+        let this_tree = files.path().join(self.git.relative(&self.repo_root));
+        for (alias, path) in sources {
+            if let Ok(reqs) = crate::vendor::load_path_source(&this_tree, alias, path, &snapshot) {
+                before.extend(qualified(alias, &reqs));
+            }
+        }
+        Ok((before, after))
+    }
+
     /// Vendored interface requirements whose hash in the lockfile differs from `base`.
     fn interface_changes(&self, base: &str) -> Result<Vec<ItemChange>, RqtkError> {
         let hashes = |lock: Option<&crate::vendor::Lockfile>| -> BTreeMap<String, String> {
@@ -611,8 +661,12 @@ impl RequirementSet<Validated> {
             ),
             None => None,
         };
-        let before = hashes(base_lock.as_ref());
-        let after = hashes(self.vendored.lock.as_ref());
+        let mut before = hashes(base_lock.as_ref());
+        let mut after = hashes(self.vendored.lock.as_ref());
+        // Path sources have no lockfile: compare the other tree itself at `base`.
+        let (path_before, path_after) = self.path_source_hashes(base)?;
+        before.extend(path_before);
+        after.extend(path_after);
         let mut changes: Vec<ItemChange> = after
             .iter()
             .filter_map(|(id, h)| {
