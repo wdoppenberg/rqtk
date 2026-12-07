@@ -14,7 +14,7 @@ satisfies = ["NEED-0003"]
 method = "Test"
 level = "System"
 phase = "Release"
-success_criteria = "An agent can obtain an item's full context and a change's impact as JSON."
+success_criteria = "Every command runs without a prompt given its flags, every command that reports data prints JSON with `--json`, and an agent can obtain an item's context and a change's impact, write an item, and record verification evidence through commands alone."
 
 [[verification.activities]]
 id = "VA-SYS-003-01"
