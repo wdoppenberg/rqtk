@@ -1,0 +1,22 @@
+id = "RQTK-CORE-0037"
+title = "AsyncAPI element pointers"
+category = "CORE"
+type = "Functional"
+state = "Draft"
+priority = "High"
+statement = "rqtk lint shall report an error when the element of an asyncapi spec entry is not a JSON pointer that resolves in the parsed AsyncAPI 2 or 3 document named by a single file path."
+rationale = "An unchecked pointer silently detaches a requirement from the channel or operation it governs."
+
+[trace]
+parents = ["RQTK-SYS-0006"]
+satisfies = ["NEED-0004"]
+
+[verification]
+method = "Test"
+level = "Unit"
+phase = "Development"
+success_criteria = "A pointer to an existing operation produces no finding; a misspelled pointer, a glob path or a document that is not AsyncAPI 2 or 3 produces one located error."
+
+[[verification.activities]]
+id = "VA-CORE-0037-01"
+name = "Unresolvable AsyncAPI element is an error"

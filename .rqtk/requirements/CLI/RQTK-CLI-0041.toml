@@ -1,0 +1,22 @@
+id = "RQTK-CLI-0041"
+title = "Operations a spec no longer has"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk add-interfaces <spec> shall list the requirements of the tree whose element names an operation the document no longer has."
+rationale = "After an upstream update the removed operations are the ones whose consumers need attention first."
+
+[trace]
+parents = ["RQTK-SYS-0006"]
+satisfies = ["NEED-0004"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "Removing an operation from the document lists the requirement that names it."
+
+[[verification.activities]]
+id = "VA-CLI-0041-01"
+name = "Removed operations are listed"

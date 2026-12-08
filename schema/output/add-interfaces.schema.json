@@ -1,0 +1,101 @@
+{
+  "$defs": {
+    "Created": {
+      "properties": {
+        "element": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "operation": {
+          "description": "The operation, such as `GET /users/{id}` or `send userSignedUp`.",
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "element",
+        "operation"
+      ],
+      "type": "object"
+    },
+    "Stale": {
+      "properties": {
+        "element": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "element"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://rqtk.dev/schema/add-interfaces/2.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "created": {
+      "description": "One requirement per operation that no spec entry of the tree named yet.",
+      "items": {
+        "$ref": "#/$defs/Created"
+      },
+      "type": "array"
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "existing": {
+      "description": "Operations a spec entry of the tree already names: left alone.",
+      "format": "uint",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "format": {
+      "description": "`openapi` or `asyncapi`.",
+      "type": "string"
+    },
+    "schema": {
+      "const": "rqtk/add-interfaces/2",
+      "type": "string"
+    },
+    "spec": {
+      "description": "The document, relative to the tree root.",
+      "type": "string"
+    },
+    "stale": {
+      "description": "Requirements whose element on this document no longer resolves: the document has\ndropped or renamed what they name.",
+      "items": {
+        "$ref": "#/$defs/Stale"
+      },
+      "type": "array"
+    },
+    "title": {
+      "description": "The document's `info.title`.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "spec",
+    "format",
+    "title",
+    "created",
+    "existing",
+    "stale",
+    "dry_run"
+  ],
+  "title": "Report",
+  "type": "object"
+}

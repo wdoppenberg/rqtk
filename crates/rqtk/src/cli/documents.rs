@@ -106,6 +106,11 @@ fn command_documents() -> Vec<(&'static str, &'static str, Value)> {
             document_schema::<add::Created<'static, Stakeholder>>("add-stakeholder"),
         ),
         (
+            "add-interfaces",
+            "rqtk add-interfaces --json",
+            document_schema::<add_interfaces::Report>("add-interfaces"),
+        ),
+        (
             "add-activity",
             "rqtk add-activity --json",
             document_schema::<add::Created<'static, VerificationActivity>>("add-activity"),

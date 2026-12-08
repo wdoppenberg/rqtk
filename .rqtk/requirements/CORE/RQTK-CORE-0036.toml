@@ -1,0 +1,22 @@
+id = "RQTK-CORE-0036"
+title = "AsyncAPI element hash"
+category = "CORE"
+type = "Functional"
+state = "Draft"
+priority = "High"
+statement = "For an asyncapi spec entry with an element, rqtk shall include in the requirement's content hash the canonical form of that element together with every node it references transitively, in place of the whole file."
+rationale = "A consumer of one channel or operation should not have to review changes to the rest of an AsyncAPI document, as it already need not for OpenAPI."
+
+[trace]
+parents = ["RQTK-SYS-0006"]
+satisfies = ["NEED-0004"]
+
+[verification]
+method = "Test"
+level = "Unit"
+phase = "Development"
+success_criteria = "Changing the element or a schema it references changes the hash; changing another operation, the formatting or the key order does not."
+
+[[verification.activities]]
+id = "VA-CORE-0036-01"
+name = "AsyncAPI element and its references are hashed"

@@ -921,13 +921,14 @@ class SpecEntry:
     """One `[[interface.specs]]` entry."""
     element: Optional[str]
     """The part of the definition the requirement governs: a JSON pointer such as
-    `#/paths/~1users~1{id}/get` for OpenAPI; free-form for other formats.
+    `#/paths/~1users~1{id}/get` for OpenAPI or `#/operations/sendSignedUp` for AsyncAPI;
+    free-form for other formats.
     """
     format: str
     """`openapi`, `protobuf`, `asyncapi`, `jsonschema` or `other`."""
     path: str
-    """Repository-relative path. For formats other than `openapi`, a glob such as
-    `proto/**/*.proto` is accepted.
+    """Repository-relative path. For an entry without an element and a format other than
+    `openapi`, a glob such as `proto/**/*.proto` is accepted.
     """
 
 

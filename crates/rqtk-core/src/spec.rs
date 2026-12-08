@@ -1,20 +1,23 @@
 //! Interface definition files: which files an `[interface]` table names, and the digest of
 //! their content that goes into the requirement's content hash.
 //!
-//! OpenAPI entries are parsed (see [`crate::openapi`]): their `$ref`s are followed, their
-//! element pointer is checked, and only the element and what it references are hashed, in a
-//! canonical form. Every other format is opaque: each file a path or glob matches is hashed
-//! whole, with line endings normalised to LF.
+//! OpenAPI entries, and AsyncAPI entries with an element, are parsed (see
+//! [`crate::openapi`]): their `$ref`s are followed, their element pointer is checked, and
+//! only the element and what it references are hashed, in a canonical form. Every other
+//! entry is opaque: each file a path or glob matches is hashed whole, with line endings
+//! normalised to LF.
 //!
 //! Files are read through [`SpecFiles`], so the same resolution runs on the working tree, on
 //! a vendored snapshot, and on a git tree at another ref.
 
 use crate::model::{ContentHasher, Interface};
+pub use crate::openapi::{Operation, SpecOperations, element_pointer};
 use crate::vendor::VENDOR_DIR;
 use std::collections::BTreeSet;
 use std::path::Path;
 
-/// The spec formats rqtk knows. Only OpenAPI is parsed; the others are hashed as files.
+/// The spec formats rqtk knows. OpenAPI is parsed, and AsyncAPI when an entry has an
+/// element; the others are hashed as files.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SpecFormat {
     OpenApi,
@@ -237,15 +240,37 @@ pub fn resolve(files: &dyn SpecFiles, interface: &Interface) -> SpecResolution {
             ));
             continue;
         };
-        if format == SpecFormat::OpenApi {
+        let parsed = match (format, &spec.element) {
+            (SpecFormat::OpenApi, _) => Some((
+                crate::openapi::Dialect::OpenApi,
+                crate::openapi::CANONICAL_FORM,
+            )),
+            (SpecFormat::AsyncApi, Some(_)) => Some((
+                crate::openapi::Dialect::AsyncApi,
+                crate::openapi::ASYNCAPI_CANONICAL_FORM,
+            )),
+            _ => None,
+        };
+        if let Some((dialect, form)) = parsed {
+            if is_glob(&path) {
+                out.problems.push(SpecProblem::new(
+                    codes::UNRESOLVED,
+                    i,
+                    format!(
+                        "spec path `{path}` is a glob; an entry with an element names one file"
+                    ),
+                ));
+                continue;
+            }
             let closure = crate::openapi::closure(
                 files,
                 &path,
                 spec.element.as_deref(),
                 i,
                 &mut out.problems,
+                dialect,
             );
-            hasher.field("canonical", crate::openapi::CANONICAL_FORM);
+            hasher.field("canonical", form);
             for (key, canonical) in &closure.nodes {
                 hasher.field(key, canonical);
             }
@@ -280,6 +305,16 @@ pub fn resolve(files: &dyn SpecFiles, interface: &Interface) -> SpecResolution {
     }
     out.digest = hasher.finish_hex();
     out
+}
+
+/// The format, title and operations of the OpenAPI 3 or AsyncAPI 2 or 3 document at
+/// `path`, a root-relative path in `files`, for `rqtk add-interfaces`.
+pub fn operations(files: &dyn SpecFiles, path: &str) -> Result<SpecOperations, String> {
+    match files.read(path) {
+        Ok(Some(bytes)) => crate::openapi::operations(&bytes),
+        Ok(None) => Err(format!("`{path}` is not a file")),
+        Err(e) => Err(format!("cannot read `{path}`: {e}")),
+    }
 }
 
 /// `bytes` with every CRLF replaced by LF, so a checkout with `core.autocrlf` hashes the

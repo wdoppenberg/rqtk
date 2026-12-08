@@ -1,5 +1,6 @@
 pub mod add;
 pub mod add_activity;
+pub mod add_interfaces;
 pub mod add_need;
 pub mod add_stakeholder;
 pub mod baseline;

@@ -593,10 +593,7 @@ impl RequirementSet<Validated> {
     /// The content hashes of each path source's interface requirements, as `<alias>:<ID>`,
     /// at `base` and now. The other trees are read from `base`'s tree, extracted; a tree
     /// that wasn't there or couldn't be read at `base` had none.
-    fn path_source_hashes(
-        &self,
-        base: &str,
-    ) -> Result<(BTreeMap<String, String>, BTreeMap<String, String>), RqtkError> {
+    fn path_source_hashes(&self, base: &str) -> Result<(Hashes, Hashes), RqtkError> {
         let qualified =
             |alias: &str, reqs: &BTreeMap<RequirementId, crate::vendor::VendoredRequirement>| {
                 reqs.iter()
@@ -730,3 +727,6 @@ where
     changes.sort_by(|a, b| a.id.cmp(&b.id));
     changes
 }
+
+/// Content hashes by qualified ID, `<alias>:<ID>`.
+type Hashes = BTreeMap<String, String>;
