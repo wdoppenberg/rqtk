@@ -116,6 +116,11 @@ fn every_json_document_validates_against_its_schema() {
     .unwrap();
     let export = dir.path().join("export.json");
     let provider_url = format!("file://{}", provider.display());
+    fs::write(
+        root.join("events.yaml"),
+        "asyncapi: 3.0.0\ninfo: {title: Telemetry, version: '1'}\noperations:\n  sendFrame: {action: send}\n",
+    )
+    .unwrap();
 
     let s = |v: &str| v.to_owned();
     let runs: Vec<(&str, PathBuf, Vec<String>)> = vec![
@@ -161,6 +166,17 @@ fn every_json_document_validates_against_its_schema() {
             "baseline",
             root.clone(),
             vec![s("baseline"), s("1.0.0"), s("--dry-run")],
+        ),
+        (
+            "add-interfaces",
+            root.clone(),
+            vec![
+                s("add-interfaces"),
+                s("events.yaml"),
+                s("--category"),
+                s("SW"),
+                s("--dry-run"),
+            ],
         ),
         (
             "export",

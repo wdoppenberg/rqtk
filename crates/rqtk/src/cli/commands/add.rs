@@ -111,22 +111,13 @@ pub fn finish_edit<T: Serialize>(
 pub fn run(ctx: &Ctx, args: AddArgs) -> Result<Exit, CliError> {
     let set = RequirementSet::load_from_repo_root(&ctx.root)?;
     let cfg = set.config();
-    if !cfg.categories.contains_key(&args.category) {
-        let known: Vec<&str> = cfg.categories.keys().map(String::as_str).collect();
-        return Err(CliError::Usage(Usage(format!(
-            "unknown category `{}`; expected one of: {}",
-            args.category,
-            known.join(", ")
-        ))));
-    }
-    if !cfg.req_types.allowed.contains(&args.req_type) {
-        return Err(CliError::Usage(Usage(format!(
-            "unknown type `{}`; expected one of: {}",
-            args.req_type,
-            cfg.req_types.allowed.join(", ")
-        ))));
-    }
-
+    check_new_requirement(
+        &set,
+        &args.category,
+        &args.req_type,
+        &args.parents,
+        &args.satisfies,
+    )?;
     let one_of = |what: &str, value: &Option<String>, allowed: &[String]| match value {
         Some(v) if !allowed.contains(v) => Err(Usage(format!(
             "unknown {what} `{v}`; expected one of: {}",
@@ -142,32 +133,6 @@ pub fn run(ctx: &Ctx, args: AddArgs) -> Result<Exit, CliError> {
     )?;
     one_of("verification level", &args.level, &cfg.verification.levels)?;
     one_of("verification phase", &args.phase, &cfg.verification.phases)?;
-    if args.parents.is_empty()
-        && cfg
-            .validation
-            .require_parent_for_categories
-            .contains(&args.category)
-    {
-        return Err(CliError::Usage(Usage(format!(
-            "category `{}` requires a parent; pass --parent <ID>",
-            args.category
-        ))));
-    }
-    for parent in &args.parents {
-        if !set
-            .requirements()
-            .contains_key(&RequirementId(parent.clone()))
-        {
-            return Err(CliError::Usage(Usage(format!(
-                "no requirement with ID `{parent}`"
-            ))));
-        }
-    }
-    for need in &args.satisfies {
-        if !set.needs().contains_key(&NeedId(need.clone())) {
-            return Err(CliError::Usage(Usage(format!("no need with ID `{need}`"))));
-        }
-    }
 
     let mut req = set.scaffold_requirement(ScaffoldInput {
         category: &args.category,
@@ -208,4 +173,57 @@ pub fn run(ctx: &Ctx, args: AddArgs) -> Result<Exit, CliError> {
         &view,
         args.dry_run,
     )
+}
+
+/// Check that a requirement of `category` and `req_type`, with these parents and needs, may
+/// be created in `set`: the category and type are configured, a category that needs a parent
+/// gets one, and every parent and need exists.
+pub fn check_new_requirement<S>(
+    set: &RequirementSet<S>,
+    category: &str,
+    req_type: &str,
+    parents: &[String],
+    satisfies: &[String],
+) -> Result<(), CliError> {
+    let cfg = set.config();
+    if !cfg.categories.contains_key(category) {
+        let known: Vec<&str> = cfg.categories.keys().map(String::as_str).collect();
+        return Err(CliError::Usage(Usage(format!(
+            "unknown category `{category}`; expected one of: {}",
+            known.join(", ")
+        ))));
+    }
+    if !cfg.req_types.allowed.iter().any(|t| t == req_type) {
+        return Err(CliError::Usage(Usage(format!(
+            "unknown type `{req_type}`; expected one of: {}",
+            cfg.req_types.allowed.join(", ")
+        ))));
+    }
+    if parents.is_empty()
+        && cfg
+            .validation
+            .require_parent_for_categories
+            .iter()
+            .any(|c| c == category)
+    {
+        return Err(CliError::Usage(Usage(format!(
+            "category `{category}` requires a parent; pass --parent <ID>"
+        ))));
+    }
+    for parent in parents {
+        if !set
+            .requirements()
+            .contains_key(&RequirementId(parent.clone()))
+        {
+            return Err(CliError::Usage(Usage(format!(
+                "no requirement with ID `{parent}`"
+            ))));
+        }
+    }
+    for need in satisfies {
+        if !set.needs().contains_key(&NeedId(need.clone())) {
+            return Err(CliError::Usage(Usage(format!("no need with ID `{need}`"))));
+        }
+    }
+    Ok(())
 }

@@ -466,7 +466,7 @@
       "description": "One `[[interface.specs]]` entry.",
       "properties": {
         "element": {
-          "description": "The part of the definition the requirement governs: a JSON pointer such as\n`#/paths/~1users~1{id}/get` for OpenAPI; free-form for other formats.",
+          "description": "The part of the definition the requirement governs: a JSON pointer such as\n`#/paths/~1users~1{id}/get` for OpenAPI or `#/operations/sendSignedUp` for AsyncAPI;\nfree-form for other formats.",
           "type": [
             "string",
             "null"
@@ -477,7 +477,7 @@
           "type": "string"
         },
         "path": {
-          "description": "Repository-relative path. For formats other than `openapi`, a glob such as\n`proto/**/*.proto` is accepted.",
+          "description": "Repository-relative path. For an entry without an element and a format other than\n`openapi`, a glob such as `proto/**/*.proto` is accepted.",
           "type": "string"
         }
       },

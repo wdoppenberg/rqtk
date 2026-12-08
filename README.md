@@ -110,6 +110,7 @@ rqtk schema requirement            # JSON Schema of a file kind (config, need, e
 rqtk explain RQ010                 # what a lint rule checks and how to fix it
 rqtk interfaces add users <git-url> --ref v1.4.0   # consume another repository's interfaces
 rqtk interfaces add billing --path ../billing      # …or another requirement tree of this one
+rqtk add-interfaces api/openapi.yaml --category SYS # one interface requirement per operation
 rqtk interfaces sync               # vendor them into .rqtk/vendor/, pinned in .rqtk/interfaces.lock
 rqtk interfaces list | remove users
 rqtk skills install                # install the agent skills for all agents (see Agent skills)

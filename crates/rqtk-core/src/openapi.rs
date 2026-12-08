@@ -1,6 +1,6 @@
-//! OpenAPI 3.0 and 3.1 documents, parsed as generic JSON values.
+//! OpenAPI 3.0 and 3.1 and AsyncAPI 2 and 3 documents, parsed as generic JSON values.
 //!
-//! An `openapi` spec entry is hashed as the canonical form of its element (or of the whole
+//! An `openapi` spec entry, and an `asyncapi` entry with an element, is hashed as the canonical form of its element (or of the whole
 //! document) together with every node that element references through `$ref`,
 //! transitively and across files. An operation also carries what governs it from outside
 //! its node (see [`closure`]). References to URLs or to files outside the root are
@@ -25,6 +25,17 @@ pub(crate) struct Closure {
 /// closure includes changes, so the change is deliberate.
 pub(crate) const CANONICAL_FORM: &str = "openapi-closure/1";
 
+/// Tag hashed with every AsyncAPI element digest, as [`CANONICAL_FORM`] is for OpenAPI.
+pub(crate) const ASYNCAPI_CANONICAL_FORM: &str = "asyncapi-closure/1";
+
+/// Which kind of document a closure is taken in: it decides the versions accepted and
+/// whether an operation carries context from outside its node.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Dialect {
+    OpenApi,
+    AsyncApi,
+}
+
 const METHODS: [&str; 8] = [
     "get", "put", "post", "delete", "options", "head", "patch", "trace",
 ];
@@ -40,6 +51,7 @@ pub(crate) fn closure(
     element: Option<&str>,
     entry: usize,
     problems: &mut Vec<SpecProblem>,
+    dialect: Dialect,
 ) -> Closure {
     let mut docs = Documents {
         files,
@@ -49,7 +61,7 @@ pub(crate) fn closure(
     let Some(doc) = docs.load(file, entry, problems) else {
         return out;
     };
-    if let Err(message) = check_version(doc) {
+    if let Err(message) = check_version(doc, dialect) {
         problems.push(SpecProblem::new(
             codes::UNPARSEABLE,
             entry,
@@ -83,7 +95,11 @@ pub(crate) fn closure(
         return out;
     }
 
-    let mut queue = operation_context(doc, &pointer)
+    let context = match dialect {
+        Dialect::OpenApi => operation_context(doc, &pointer),
+        Dialect::AsyncApi => Vec::new(),
+    };
+    let mut queue = context
         .into_iter()
         .map(|p| (file.to_owned(), p))
         .collect::<Vec<_>>();
@@ -207,7 +223,16 @@ pub(crate) fn parse(bytes: &[u8]) -> Result<Value, String> {
     }
 }
 
-fn check_version(doc: &Value) -> Result<(), String> {
+fn check_version(doc: &Value, dialect: Dialect) -> Result<(), String> {
+    if dialect == Dialect::AsyncApi {
+        return match doc.get("asyncapi").and_then(Value::as_str) {
+            Some(v) if v.starts_with("2.") || v.starts_with("3.") => Ok(()),
+            Some(v) => Err(format!(
+                "AsyncAPI {v} is not supported; rqtk parses AsyncAPI 2 and 3"
+            )),
+            None => Err("not an AsyncAPI document: no `asyncapi` version field".to_owned()),
+        };
+    }
     if let Some(v) = doc.get("swagger") {
         return Err(format!(
             "Swagger {} is not supported; rqtk parses OpenAPI 3.0 and 3.1",
@@ -265,6 +290,119 @@ fn operation_context(doc: &Value, pointer: &str) -> Vec<String> {
         }
     }
     out
+}
+
+/// One operation of a document, as `rqtk add-interfaces` lists it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Operation {
+    /// The element that names it: a JSON pointer fragment such as `#/paths/~1users/get`.
+    pub element: String,
+    /// What it is, such as `GET /users/{id}` or `send userSignedUp`.
+    pub label: String,
+    /// Its `summary`, or else its `operationId`, when it has one.
+    pub summary: Option<String>,
+}
+
+/// What `rqtk add-interfaces` reads from a document.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpecOperations {
+    /// The spec format: `openapi` or `asyncapi`.
+    pub format: &'static str,
+    /// `info.title`.
+    pub title: Option<String>,
+    pub operations: Vec<Operation>,
+}
+
+/// Every operation of the OpenAPI 3 or AsyncAPI 2 or 3 document `bytes`: OpenAPI
+/// operations under `paths`, AsyncAPI 3 operations under `operations`, and AsyncAPI 2
+/// `publish` and `subscribe` under `channels`, each in key order.
+pub(crate) fn operations(bytes: &[u8]) -> Result<SpecOperations, String> {
+    let doc = parse(bytes)?;
+    let dialect = if doc.get("asyncapi").is_some() {
+        Dialect::AsyncApi
+    } else {
+        Dialect::OpenApi
+    };
+    check_version(&doc, dialect)?;
+    let title = doc
+        .pointer("/info/title")
+        .and_then(Value::as_str)
+        .map(str::to_owned);
+    let text = |op: &Value, key: &str| op.get(key).and_then(Value::as_str).map(str::to_owned);
+    let summary = |op: &Value| text(op, "summary").or_else(|| text(op, "operationId"));
+    let mut out = Vec::new();
+    let entries = |pointer: &str| {
+        doc.pointer(pointer)
+            .and_then(Value::as_object)
+            .into_iter()
+            .flatten()
+    };
+    let is_v3 = doc
+        .get("asyncapi")
+        .and_then(Value::as_str)
+        .is_some_and(|v| v.starts_with("3."));
+    match dialect {
+        Dialect::OpenApi => {
+            for (path, item) in entries("/paths") {
+                for method in METHODS {
+                    if let Some(op) = item.get(method) {
+                        out.push(Operation {
+                            element: format!("#/paths/{}/{method}", escape_token(path)),
+                            label: format!("{} {path}", method.to_uppercase()),
+                            summary: summary(op),
+                        });
+                    }
+                }
+            }
+        }
+        Dialect::AsyncApi if is_v3 => {
+            for (id, op) in entries("/operations") {
+                let action = text(op, "action").unwrap_or_else(|| "operation".to_owned());
+                out.push(Operation {
+                    element: format!("#/operations/{}", escape_token(id)),
+                    label: format!("{action} {id}"),
+                    summary: text(op, "summary"),
+                });
+            }
+        }
+        Dialect::AsyncApi => {
+            for (channel, item) in entries("/channels") {
+                for action in ["publish", "subscribe"] {
+                    if let Some(op) = item.get(action) {
+                        out.push(Operation {
+                            element: format!("#/channels/{}/{action}", escape_token(channel)),
+                            label: format!("{action} {channel}"),
+                            summary: summary(op),
+                        });
+                    }
+                }
+            }
+        }
+    }
+    let format = match dialect {
+        Dialect::OpenApi => "openapi",
+        Dialect::AsyncApi => "asyncapi",
+    };
+    Ok(SpecOperations {
+        format,
+        title,
+        operations: out,
+    })
+}
+
+/// The JSON pointer an element names, percent-decoded, so that two spellings of one
+/// element compare equal. `None` when `element` is not a pointer fragment.
+pub fn element_pointer(element: &str) -> Option<String> {
+    fragment_pointer(element)
+}
+
+/// `token` as one JSON pointer segment inside a URI fragment: `~` and `/` escaped as the
+/// pointer syntax requires, and `%` percent-encoded because fragments are percent-decoded.
+fn escape_token(token: &str) -> String {
+    token
+        .replace('~', "~0")
+        .replace('/', "~1")
+        .replace('%', "%25")
 }
 
 /// `#/a/b` (percent-decoded) → `/a/b`; `#` or `` → the whole document. `None` for anything
@@ -685,5 +823,134 @@ paths:
         assert!(parse(yaml.as_bytes()).is_err());
         let json = format!("{{\"x\": {}{}}}", "[".repeat(depth), "]".repeat(depth));
         assert!(parse(json.as_bytes()).is_err());
+    }
+
+    const EVENTS: &str = r##"asyncapi: 3.0.0
+info: {title: Accounts, version: "1"}
+channels:
+  signedUp:
+    address: user/signedup
+    messages:
+      SignedUp: {$ref: "#/components/messages/SignedUp"}
+  deleted: {address: user/deleted}
+operations:
+  sendSignedUp:
+    action: send
+    summary: A user signed up
+    channel: {$ref: "#/channels/signedUp"}
+  receiveDeleted:
+    action: receive
+    channel: {$ref: "#/channels/deleted"}
+components:
+  messages:
+    SignedUp:
+      payload: {type: object, properties: {id: {type: string}}}
+"##;
+
+    fn asyncapi(path: &str, element: Option<&str>) -> Interface {
+        let mut interface = spec(path, element);
+        interface.specs[0].format = "asyncapi".to_owned();
+        interface
+    }
+
+    // rqtk: verifies VA-CORE-0036-01
+    #[test]
+    fn an_asyncapi_element_hashes_only_what_it_reaches() {
+        let events = EVENTS;
+        let dir = tempfile::tempdir().unwrap();
+        let digest = |text: &str| {
+            write(dir.path(), "events.yaml", text);
+            let r = resolve(
+                dir.path(),
+                &asyncapi("events.yaml", Some("#/operations/sendSignedUp")),
+            );
+            assert!(r.problems.is_empty(), "{:?}", r.problems);
+            r.digest
+        };
+        let base = digest(events);
+        assert_ne!(
+            base,
+            digest(&events.replace("{id: {type: string}}", "{id: {type: integer}}"))
+        );
+        assert_ne!(
+            base,
+            digest(&events.replace("address: user/signedup", "address: user/joined"))
+        );
+        assert_eq!(
+            base,
+            digest(&events.replace("address: user/deleted", "address: user/gone"))
+        );
+        assert_eq!(
+            base,
+            digest(&format!(
+                "# reformatted\n{}",
+                events.replace(
+                    "action: send\n    summary: A user signed up",
+                    "summary: A user signed up\n    action: send"
+                )
+            ))
+        );
+        // Without an element the file is hashed whole, as before.
+        write(dir.path(), "events.yaml", events);
+        let whole = resolve(dir.path(), &asyncapi("events.yaml", None));
+        assert!(whole.problems.is_empty(), "{:?}", whole.problems);
+        write(dir.path(), "events.yaml", &format!("# comment\n{events}"));
+        assert_ne!(
+            whole.digest,
+            resolve(dir.path(), &asyncapi("events.yaml", None)).digest
+        );
+    }
+
+    // rqtk: verifies VA-CORE-0037-01
+    #[test]
+    fn a_bad_asyncapi_element_is_reported() {
+        let dir = tempfile::tempdir().unwrap();
+        write(dir.path(), "events.yaml", EVENTS);
+        write(dir.path(), "api.yaml", API);
+        for (path, element, code) in [
+            ("events.yaml", "#/operations/sendSignedUP", "RQ037"),
+            ("events.yaml", "operations/sendSignedUp", "RQ037"),
+            ("*.yaml", "#/operations/sendSignedUp", "RQ037"),
+            ("api.yaml", "#/paths", "RQ035"),
+        ] {
+            let r = resolve(dir.path(), &asyncapi(path, Some(element)));
+            assert_eq!(r.problems.len(), 1, "{path} {element}: {:?}", r.problems);
+            assert_eq!(r.problems[0].code, code, "{path} {element}");
+        }
+    }
+
+    #[test]
+    fn operations_are_listed_with_their_elements() {
+        let doc = operations(API.as_bytes()).unwrap();
+        assert_eq!(
+            (doc.format, doc.title.as_deref()),
+            ("openapi", Some("Users"))
+        );
+        let ops = doc.operations;
+        let elements: Vec<_> = ops
+            .iter()
+            .map(|o| (o.element.as_str(), o.label.as_str()))
+            .collect();
+        assert_eq!(
+            elements,
+            [
+                ("#/paths/~1health/get", "GET /health"),
+                (GET_USER, "GET /users/{id}")
+            ]
+        );
+        let doc = operations(EVENTS.as_bytes()).unwrap();
+        assert_eq!(doc.format, "asyncapi");
+        let ops = doc.operations;
+        assert_eq!(ops.len(), 2);
+        assert_eq!(ops[0].label, "receive receiveDeleted");
+        let ops = &ops[1..];
+        assert_eq!(ops[0].element, "#/operations/sendSignedUp");
+        assert_eq!(ops[0].label, "send sendSignedUp");
+        assert_eq!(ops[0].summary.as_deref(), Some("A user signed up"));
+        let v2 = "asyncapi: 2.6.0\ninfo: {title: t, version: '1'}\nchannels:\n  a/b:\n    subscribe: {operationId: onB}\n";
+        let ops = operations(v2.as_bytes()).unwrap().operations;
+        assert_eq!(ops[0].element, "#/channels/a~1b/subscribe");
+        assert_eq!(ops[0].summary.as_deref(), Some("onB"));
+        assert!(operations(b"swagger: '2.0'\n").is_err());
     }
 }

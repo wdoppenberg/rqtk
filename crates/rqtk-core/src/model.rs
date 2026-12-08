@@ -500,11 +500,12 @@ pub struct Interface {
 pub struct SpecEntry {
     /// `openapi`, `protobuf`, `asyncapi`, `jsonschema` or `other`.
     pub format: String,
-    /// Repository-relative path. For formats other than `openapi`, a glob such as
-    /// `proto/**/*.proto` is accepted.
+    /// Repository-relative path. For an entry without an element and a format other than
+    /// `openapi`, a glob such as `proto/**/*.proto` is accepted.
     pub path: String,
     /// The part of the definition the requirement governs: a JSON pointer such as
-    /// `#/paths/~1users~1{id}/get` for OpenAPI; free-form for other formats.
+    /// `#/paths/~1users~1{id}/get` for OpenAPI or `#/operations/sendSignedUp` for AsyncAPI;
+    /// free-form for other formats.
     pub element: Option<String>,
 }
 
