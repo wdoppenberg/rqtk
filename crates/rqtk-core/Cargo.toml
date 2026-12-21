@@ -24,7 +24,7 @@ network = [
 
 [dependencies]
 chrono = { version = "0.4.42", features = ["serde"] }
-gix = "0.83.0"
+gix = "0.84.0"
 globset = "0.4"
 ignore = "0.4"
 percent-encoding = "2.3"
@@ -43,7 +43,7 @@ tempfile = { version = "3", optional = true }
 yaml_serde = "0.10.7"
 
 [dev-dependencies]
-gix = "0.83.0"
+gix = "0.84.0"
 tempfile = "3"
 trybuild = "1"
 # Path only: unversioned dev-dependencies are dropped on publish, avoiding a cycle.
