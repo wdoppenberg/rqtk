@@ -86,21 +86,30 @@
     },
     "InterfaceSource": {
       "additionalProperties": false,
-      "description": "A provider repository whose interface requirements this repository consumes.",
+      "description": "A provider whose interface requirements this repository consumes: another repository,\ngiven by `git` and `ref`, or another requirement tree of the same repository, given by\n`path`. Lint reports a source that gives both or neither (RQ047); use\n[`InterfaceSource::kind`] to read one.",
       "properties": {
         "git": {
           "description": "Git URL of the provider repository (`https://…` or `ssh://…` / `user@host:path`).",
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Another requirement tree in the same git repository: the directory holding its\n`.rqtk/`, relative to the directory holding this tree's `.rqtk/`. It is read in place,\nat the same commit, so it is neither pinned nor vendored.",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "ref": {
           "description": "Tag, commit SHA or branch to pin. The lockfile records the commit it resolved to.",
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
-      "required": [
-        "git",
-        "ref"
-      ],
       "type": "object"
     },
     "Layer": {

@@ -11,7 +11,7 @@
 //! Provider content is data: it is parsed as TOML, OpenAPI or hashed, never executed.
 
 use crate::error::RqtkError;
-use crate::model::{Config, InterfaceSource, RequirementId, SCHEMA_VERSION};
+use crate::model::{Config, RequirementId, SCHEMA_VERSION, SourceKind};
 use crate::repository::{CONFIG_PATH, RequirementSet, load_config};
 use crate::vendor::{
     LOCK_VERSION, LockedSource, Lockfile, ProviderStatus, RefKind, STATUS_FILE, VENDOR_DIR,
@@ -64,6 +64,10 @@ pub fn sync(repo_root: &Path, options: &SyncOptions) -> Result<Vec<SyncedSource>
     let staging = repo_root.join(STAGING_DIR);
     let recovered = recover(repo_root, &staging, &old_lock)?;
     remove_dir(&staging)?;
+    // Nothing to fetch (no sources, or only path sources): write no lockfile.
+    if targets.is_empty() {
+        return Ok(Vec::new());
+    }
     let result = stage_all(repo_root, &staging, &targets, &old_lock).and_then(|staged| {
         let mut lock = old_lock.clone();
         lock.version = LOCK_VERSION;
@@ -99,28 +103,53 @@ pub fn sync(repo_root: &Path, options: &SyncOptions) -> Result<Vec<SyncedSource>
     result
 }
 
-/// The sources `options` selects from `config`, after checking the alias is declared and
-/// every URL is one rqtk fetches. The error is a message about the user's input.
-pub fn targets(
-    config: &Config,
-    options: &SyncOptions,
-) -> Result<Vec<(String, InterfaceSource)>, String> {
-    let targets: Vec<(String, InterfaceSource)> = match &options.alias {
+/// A git source to fetch: its URL and the ref to pin.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GitTarget {
+    pub git: String,
+    pub reference: String,
+}
+
+/// The git sources `options` selects from `config`, after checking the alias is declared
+/// and every URL is one rqtk fetches. Path sources are read in place, so a sync of all
+/// sources skips them, and naming one is an error. The error is a message about the user's
+/// input.
+pub fn targets(config: &Config, options: &SyncOptions) -> Result<Vec<(String, GitTarget)>, String> {
+    let selected: Vec<(&String, &crate::model::InterfaceSource)> = match &options.alias {
         Some(alias) => {
-            let source = config
+            let (alias, source) = config
                 .interfaces
-                .get(alias)
+                .get_key_value(alias)
                 .ok_or_else(|| format!("no interface source `{alias}` is declared"))?;
-            vec![(alias.clone(), source.clone())]
+            if source.is_path() {
+                return Err(format!(
+                    "`{alias}` is a path source: it is read in place and has nothing to sync"
+                ));
+            }
+            vec![(alias, source)]
         }
         None => config
             .interfaces
             .iter()
-            .map(|(a, s)| (a.clone(), s.clone()))
+            .filter(|(_, s)| !s.is_path())
             .collect(),
     };
-    for (alias, source) in &targets {
-        check_url(&source.git, options.allow_file_url).map_err(|e| format!("`{alias}`: {e}"))?;
+    let mut targets = Vec::new();
+    for (alias, source) in selected {
+        let SourceKind::Git { url, reference } = source
+            .kind()
+            .map_err(|why| format!("interface source `{alias}` {why}"))?
+        else {
+            unreachable!("path sources were skipped");
+        };
+        check_url(url, options.allow_file_url).map_err(|e| format!("`{alias}`: {e}"))?;
+        targets.push((
+            alias.clone(),
+            GitTarget {
+                git: url.to_owned(),
+                reference: reference.to_owned(),
+            },
+        ));
     }
     Ok(targets)
 }
@@ -137,7 +166,7 @@ struct Staged {
 fn stage_all(
     repo_root: &Path,
     staging: &Path,
-    targets: &[(String, InterfaceSource)],
+    targets: &[(String, GitTarget)],
     old: &Lockfile,
 ) -> Result<Vec<Staged>, RqtkError> {
     let mut staged = Vec::new();
@@ -159,7 +188,7 @@ fn stage_all(
 fn stage(
     repo_root: &Path,
     alias: &str,
-    source: &InterfaceSource,
+    source: &GitTarget,
     dir: &Path,
 ) -> Result<(LockedSource, Vec<String>), RqtkError> {
     let err = |msg: String| RqtkError::Interface(format!("`{alias}`: {msg}"));

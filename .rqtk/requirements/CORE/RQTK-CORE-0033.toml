@@ -1,0 +1,22 @@
+id = "RQTK-CORE-0033"
+title = "Path sources stay inside the repository"
+category = "CORE"
+type = "Constraint"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk lint shall report an error, and read nothing, when a path source is absolute, resolves outside the git working tree that holds the consuming tree, or names a directory without `.rqtk/config.toml`."
+rationale = "A path outside the working tree is not at the same commit and could read arbitrary files; one without a config is not a tree."
+
+[trace]
+parents = ["RQTK-SYS-0008"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Unit"
+phase = "Development"
+success_criteria = "Absolute, escaping and non-tree paths are lint errors and load no requirements."
+
+[[verification.activities]]
+id = "VA-CORE-0033-01"
+name = "Paths outside the repository or without a tree"

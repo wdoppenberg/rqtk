@@ -3,7 +3,7 @@
 
 use rqtk_core::sync::{SyncOptions, SyncedSource};
 use rqtk_core::vendor::{self, LOCK_PATH, Lockfile, VENDOR_DIR};
-use rqtk_core::{InterfaceSource, load_config};
+use rqtk_core::{InterfaceSource, SourceKind, load_config};
 use serde::Serialize;
 
 use crate::cli::error::CliError;
@@ -28,8 +28,7 @@ fn config_path(ctx: &Ctx) -> std::path::PathBuf {
 
 pub struct AddArgs {
     pub alias: String,
-    pub url: String,
-    pub reference: String,
+    pub source: InterfaceSource,
     pub allow_file_url: bool,
     pub dry_run: bool,
 }
@@ -37,15 +36,18 @@ pub struct AddArgs {
 #[derive(Serialize, schemars::JsonSchema)]
 pub(crate) struct AddReport<'a> {
     alias: &'a str,
-    git: &'a str,
+    /// The provider's git URL; `null` for a path source.
+    git: Option<&'a str>,
     #[serde(rename = "ref")]
-    reference: &'a str,
+    reference: Option<&'a str>,
+    /// Another tree of this repository, relative to this one; `null` for a git source.
+    path: Option<&'a str>,
     written: bool,
-    warning: &'static str,
+    /// Set for a git source, whose content comes from someone else.
+    warning: Option<&'static str>,
 }
 
 pub fn add(ctx: &Ctx, args: AddArgs) -> Result<Exit, CliError> {
-    warn(ctx);
     if !vendor::valid_alias(&args.alias) {
         return Err(Usage(format!(
             "invalid alias `{}`: use letters, digits, `-` and `_`",
@@ -53,7 +55,21 @@ pub fn add(ctx: &Ctx, args: AddArgs) -> Result<Exit, CliError> {
         ))
         .into());
     }
-    vendor::check_url(&args.url, args.allow_file_url).map_err(Usage)?;
+    let kind = args.source.kind().map_err(Usage)?;
+    match kind {
+        SourceKind::Git { url, .. } => {
+            warn(ctx);
+            vendor::check_url(url, args.allow_file_url).map_err(Usage)?;
+        }
+        SourceKind::Path(path) => {
+            if std::path::Path::new(path).has_root() {
+                return Err(Usage(format!(
+                    "--path `{path}` is absolute; give the other tree's directory relative to this one"
+                ))
+                .into());
+            }
+        }
+    }
     let config = load_config(&config_path(ctx))?;
     if config.interfaces.contains_key(&args.alias) {
         return Err(Usage(format!(
@@ -62,22 +78,23 @@ pub fn add(ctx: &Ctx, args: AddArgs) -> Result<Exit, CliError> {
         ))
         .into());
     }
-    let source = InterfaceSource {
-        git: args.url.clone(),
-        reference: args.reference.clone(),
-    };
     if !args.dry_run {
-        vendor::declare_source(&ctx.root, &args.alias, &source)?;
+        vendor::declare_source(&ctx.root, &args.alias, &args.source)?;
     }
+    let (git, reference, path) = match kind {
+        SourceKind::Git { url, reference } => (Some(url), Some(reference), None),
+        SourceKind::Path(path) => (None, None, Some(path)),
+    };
     if ctx.json() {
         output::document(
             "interfaces-add",
             &AddReport {
                 alias: &args.alias,
-                git: &args.url,
-                reference: &args.reference,
+                git,
+                reference,
+                path,
                 written: !args.dry_run,
-                warning: UNTRUSTED_WARNING,
+                warning: git.map(|_| UNTRUSTED_WARNING),
             },
         )?;
     } else {
@@ -86,15 +103,16 @@ pub fn add(ctx: &Ctx, args: AddArgs) -> Result<Exit, CliError> {
         } else {
             "Interface source added"
         };
-        output::success(
-            label,
-            &[
-                ("alias", &args.alias),
-                ("git", &args.url),
-                ("ref", &args.reference),
-                ("next", &format!("rqtk interfaces sync {}", args.alias)),
-            ],
-        );
+        let next = match kind {
+            SourceKind::Git { .. } => format!("rqtk interfaces sync {}", args.alias),
+            SourceKind::Path(_) => "rqtk lint  (path sources are read in place)".to_owned(),
+        };
+        let mut fields: Vec<(&str, &str)> = vec![("alias", &args.alias)];
+        fields.extend(git.map(|g| ("git", g)));
+        fields.extend(reference.map(|r| ("ref", r)));
+        fields.extend(path.map(|p| ("path", p)));
+        fields.push(("next", &next));
+        output::success(label, &fields);
     }
     Ok(Exit::Ok)
 }
@@ -218,27 +236,42 @@ pub(crate) struct ListReport<'a> {
 #[derive(Serialize, schemars::JsonSchema)]
 pub(crate) struct Listed {
     alias: String,
-    git: String,
+    /// The provider's git URL; `null` for a path source.
+    git: Option<String>,
     #[serde(rename = "ref")]
-    reference: String,
+    reference: Option<String>,
+    /// Another tree of this repository, relative to this one; `null` for a git source.
+    path: Option<String>,
+    /// The commit a git source is synced to; `null` for a path source or one not synced.
     commit: Option<String>,
+    /// Interface requirements vendored, or read from a path source's tree.
     requirements: usize,
 }
 
 pub fn list(ctx: &Ctx) -> Result<Exit, CliError> {
     let config = load_config(&config_path(ctx))?;
     let lock = Lockfile::read(&ctx.root)?.unwrap_or_default();
+    let git = rqtk_core::git::GitContext::open(&ctx.root)?;
     let listed: Vec<Listed> = config
         .interfaces
         .iter()
         .map(|(alias, source)| {
             let locked = lock.sources.get(alias);
+            let requirements = match source.kind() {
+                Ok(SourceKind::Path(path)) => {
+                    vendor::load_path_source(&ctx.root, alias, path, &git).map_or(0, |r| r.len())
+                }
+                _ => locked.map_or(0, |l| l.requirements.len()),
+            };
             Listed {
                 alias: alias.clone(),
                 git: source.git.clone(),
                 reference: source.reference.clone(),
-                commit: locked.map(|l| l.commit.clone()),
-                requirements: locked.map_or(0, |l| l.requirements.len()),
+                path: source.path.clone(),
+                commit: locked
+                    .filter(|_| !source.is_path())
+                    .map(|l| l.commit.clone()),
+                requirements,
             }
         })
         .collect();
@@ -253,18 +286,22 @@ pub fn list(ctx: &Ctx) -> Result<Exit, CliError> {
         return Ok(Exit::Ok);
     }
     for l in &listed {
-        let commit = l
-            .commit
-            .as_deref()
-            .map_or("not synced", vendor::short_commit);
         let count = l.requirements.to_string();
         output::section(&l.alias, "");
-        for (k, v) in [
-            ("git", l.git.as_str()),
-            ("ref", l.reference.as_str()),
-            ("commit", commit),
-            ("requirements", count.as_str()),
-        ] {
+        let mut rows: Vec<(&str, &str)> = Vec::new();
+        if let Some(path) = &l.path {
+            rows.push(("path", path));
+        } else {
+            let commit = l
+                .commit
+                .as_deref()
+                .map_or("not synced", vendor::short_commit);
+            rows.push(("git", l.git.as_deref().unwrap_or("")));
+            rows.push(("ref", l.reference.as_deref().unwrap_or("")));
+            rows.push(("commit", commit));
+        }
+        rows.push(("requirements", &count));
+        for (k, v) in rows {
             println!("     {k:<14}{}", output::safe(v));
         }
     }

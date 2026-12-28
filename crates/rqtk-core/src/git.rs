@@ -115,6 +115,7 @@ pub struct RequirementDiff {
     pub modified: Vec<ModifiedRequirement>,
 }
 
+#[derive(Clone)]
 pub struct GitContext {
     /// `None` outside a git repository: loading and linting work, history doesn't.
     repository: Option<gix::ThreadSafeRepository>,

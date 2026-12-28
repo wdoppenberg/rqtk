@@ -1,0 +1,24 @@
+id = "RQTK-SYS-0008"
+title = "Interface control between trees in one repository"
+category = "SYS"
+type = "Functional"
+state = "Draft"
+priority = "High"
+statement = "rqtk shall let a requirement tree consume the interface requirements of another requirement tree in the same git repository, read at the same commit without pinning or vendoring them, and report the requirements affected when those interface requirements change."
+rationale = "Trees in one repository always change together in one commit, so a pin and a vendored copy only add a sync step that can go stale; the consuming side still needs review debt and impact when the other tree's contract changes."
+
+[trace]
+satisfies = [
+    "NEED-0009",
+    "NEED-0006",
+]
+
+[verification]
+method = "Test"
+level = "System"
+phase = "Release"
+success_criteria = "A tree declares another tree of the repository by relative path, traces requirements to its interface requirements, is told when they change, and nothing is written under .rqtk/vendor or to the lockfile for it."
+
+[[verification.activities]]
+id = "VA-SYS-0008-01"
+name = "Consume a sibling tree by path"

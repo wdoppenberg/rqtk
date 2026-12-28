@@ -1,0 +1,26 @@
+id = "RQTK-CORE-0034"
+title = "Path sources are read in place"
+category = "CORE"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk shall read the interface requirements of a path source from the other tree's files on every load, with their content hash and verification status computed in that tree, and without loading that tree's own interface sources."
+rationale = "Reading in place keeps both trees at one commit with nothing to sync; not following the other tree's sources keeps consumption explicit, as for git sources (CLI-0012), and lets two trees consume each other without recursion."
+
+[trace]
+parents = ["RQTK-SYS-0008"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Unit"
+phase = "Development"
+success_criteria = "A consumer sees the other tree's interface requirements, their hash and status as that tree computes them; trees that consume each other load."
+
+[[verification.activities]]
+id = "VA-CORE-0034-01"
+name = "Read a sibling tree in place"
+
+[[verification.activities]]
+id = "VA-CORE-0034-02"
+name = "Trees that consume each other"

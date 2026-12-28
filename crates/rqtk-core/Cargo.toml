@@ -19,7 +19,6 @@ verification-lookup = []
 network = [
     "gix/blocking-network-client",
     "gix/blocking-http-transport-reqwest-rust-tls",
-    "dep:tempfile",
 ]
 
 [dependencies]
@@ -39,7 +38,8 @@ sha2 = "0.10"
 thiserror = "2.0.17"
 toml = { workspace = true }
 toml_edit = "0.25"
-tempfile = { version = "3", optional = true }
+# `rqtk impact` extracts the base commit to read path sources there.
+tempfile = "3"
 yaml_serde = "0.10.7"
 
 [dev-dependencies]

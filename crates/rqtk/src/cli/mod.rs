@@ -102,6 +102,35 @@ enum Command {
         #[arg(long)]
         dry_run: bool,
     },
+    /// Add an interface requirement for each operation of an OpenAPI 3 or AsyncAPI 2 or 3
+    /// document that no requirement of this tree names yet.
+    ///
+    /// Each requirement's `[interface]` table names the document with the operation as its
+    /// element, so it changes when the operation or anything it references changes. Run it
+    /// again after updating the document: it adds only new operations, and lists the
+    /// requirements whose operation is gone.
+    AddInterfaces {
+        /// The document, relative to the tree root.
+        spec: String,
+        /// Category key from `.rqtk/config.toml` for the new requirements.
+        #[arg(long)]
+        category: String,
+        /// Requirement type from `types.allowed`.
+        #[arg(long = "type", default_value = "Interface")]
+        req_type: String,
+        /// Subject of each statement [default: "The <info.title> interface"].
+        #[arg(long)]
+        subject: Option<String>,
+        /// Parent requirement ID (repeatable, or comma-separated).
+        #[arg(long = "parent", value_delimiter = ',')]
+        parents: Vec<String>,
+        /// ID of a need the requirements satisfy (repeatable, or comma-separated).
+        #[arg(long, value_delimiter = ',')]
+        satisfies: Vec<String>,
+        /// Report what would be created without writing.
+        #[arg(long)]
+        dry_run: bool,
+    },
     /// Add a verification activity to an existing requirement.
     AddActivity {
         /// Requirement ID.
@@ -289,15 +318,21 @@ enum Command {
 
 #[derive(Debug, Subcommand)]
 enum InterfacesCommand {
-    /// Declare a provider repository under an alias in `.rqtk/config.toml`.
+    /// Declare a provider under an alias in `.rqtk/config.toml`: a repository by URL and
+    /// ref, or another requirement tree of this repository by `--path`.
     Add {
         /// Local name for the provider, used in `consumes = ["<alias>:<ID>"]`.
         alias: String,
         /// Git URL of the provider: `https://…`, `ssh://…` or `user@host:path`.
-        url: String,
+        #[arg(required_unless_present = "path")]
+        url: Option<String>,
         /// Tag, commit SHA or branch to pin. Prefer a tag or SHA: a branch moves.
-        #[arg(long = "ref")]
-        reference: String,
+        #[arg(long = "ref", required_unless_present = "path")]
+        reference: Option<String>,
+        /// Another requirement tree of this repository: the directory holding its `.rqtk/`,
+        /// relative to this tree. Read in place; nothing is synced or vendored.
+        #[arg(long, conflicts_with_all = ["url", "reference", "allow_file_url"])]
+        path: Option<String>,
         /// Accept a `file://` URL or a local path.
         #[arg(long)]
         allow_file_url: bool,
@@ -517,6 +552,26 @@ fn run(ctx: &Ctx, command: Command) -> Result<Exit, CliError> {
                 dry_run,
             },
         ),
+        Command::AddInterfaces {
+            spec,
+            category,
+            req_type,
+            subject,
+            parents,
+            satisfies,
+            dry_run,
+        } => commands::add_interfaces::run(
+            ctx,
+            commands::add_interfaces::AddInterfacesArgs {
+                spec,
+                category,
+                req_type,
+                subject,
+                parents,
+                satisfies,
+                dry_run,
+            },
+        ),
         Command::AddActivity {
             requirement,
             name,
@@ -624,14 +679,20 @@ fn run(ctx: &Ctx, command: Command) -> Result<Exit, CliError> {
             alias,
             url,
             reference,
+            path,
             allow_file_url,
             dry_run,
         }) => commands::interfaces::add(
             ctx,
             commands::interfaces::AddArgs {
                 alias,
-                url,
-                reference,
+                source: match path {
+                    Some(path) => rqtk_core::InterfaceSource::path(path),
+                    None => rqtk_core::InterfaceSource::git(
+                        url.expect("clap requires a URL without --path"),
+                        reference.expect("clap requires --ref without --path"),
+                    ),
+                },
                 allow_file_url,
                 dry_run,
             },

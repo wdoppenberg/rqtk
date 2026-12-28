@@ -7,6 +7,13 @@ All notable changes to the `rqtk` command line. The format follows
 ## [Unreleased]
 
 ### Changed
+- **An AsyncAPI spec entry with an `element` hashes only that element,** and what it
+  references, in a canonical form, as OpenAPI entries do. The element must be a JSON pointer
+  that resolves in an AsyncAPI 2 or 3 document named by one file (RQ035, RQ037). An entry
+  that had a free-form `element` gets a lint error, and its requirement a new content hash;
+  entries without an element are hashed as whole files, as before.
+- **`interfaces add` and `interfaces list` JSON: `git` and `ref` may be `null`,** for a path
+  source, which has `path` instead. `interfaces add` reports `warning` only for a git source.
 - **The CSV export has stakeholders and needs, not only requirements.** One table, top-down:
   stakeholders, then needs, then requirements. The seven existing columns keep their order, and
   three are added after them: `kind` (`stakeholder`, `need` or `requirement`), `satisfies` (a
@@ -14,6 +21,19 @@ All notable changes to the `rqtk` command line. The format follows
   `title`. A script that reads the CSV as requirements should filter on `kind`.
 
 ### Added
+- **Several requirement trees in one repository: path sources.** `rqtk interfaces add
+  <alias> --path <dir>` declares another tree of the same git repository, by the directory
+  holding its `.rqtk/`, as `[interfaces.<alias>] path = "…"`. Its interface requirements are
+  read in place at the same commit: nothing is synced or vendored, and `consumes`, review
+  debt, `context` and `impact` work as for a git source. The other tree is read without its
+  own sources, so two trees may consume each other. Lint reports a path that is absolute,
+  leaves the working tree or names no tree, and a source with both or neither of `path` and
+  `git`/`ref` (RQ047).
+- **`rqtk add-interfaces <spec> --category <CAT>`** writes one Draft interface requirement
+  for each operation of an OpenAPI 3 or AsyncAPI 2 or 3 document that no spec entry of the
+  tree names yet, with the operation as its element. Run again after the document changes, it
+  adds only new operations and lists the requirements whose operation is gone. With a path
+  source, this lets a repository trace to an API whose provider doesn't use rqtk.
 - **`@rqtk/client` on npm.** `npm install @rqtk/client` installs the main package and the
   prebuilt addon for the platform, one of six platform packages. Releases are published with
   provenance; prereleases go to the `next` dist-tag.
