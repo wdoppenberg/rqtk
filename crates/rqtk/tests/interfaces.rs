@@ -2040,6 +2040,11 @@ fn each_tree_baselines_under_its_own_tag() {
     );
     fs::create_dir_all(m.root.join(".rqtk/requirements/SYS")).unwrap();
     m.commit("root tree");
+    // `rqtk baseline` commits and tags, so it needs an identity (CI has none).
+    git(&m.root, &["config", "user.name", "Test"]);
+    git(&m.root, &["config", "user.email", "test@example.com"]);
+    git(&m.root, &["config", "commit.gpgsign", "false"]);
+    git(&m.root, &["config", "tag.gpgsign", "false"]);
     for tree in [m.tree("users"), m.tree("app"), m.root.clone()] {
         rqtk(&tree).args(["baseline", "1.0.0"]).assert().success();
     }
