@@ -213,6 +213,8 @@ The skills work with any agent that reads [Agent Skills](https://agentskills.io)
 
 Claude Code users can instead install the skills as a plugin from this repository (`/plugin marketplace add wdoppenberg/rqtk`, then `/plugin install rqtk-skills@rqtk`). That route tracks the repository, not your installed binary, and covers Claude Code only. Pick one route: installing both leaves every skill twice.
 
+Without the rqtk binary, [`npx skills`](https://github.com/vercel-labs/skills) installs them for any of its agents: `npx skills add wdoppenberg/rqtk@v2.0.0`. Pin the tag of the rqtk you run. It writes to the same `.agents/skills/` and `.claude/skills/`, so use it or `rqtk skills install`, not both.
+
 ## Stability
 
 The `rqtk` command line follows semantic versioning. Within a major version, the following change only in backwards-compatible ways:

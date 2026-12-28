@@ -701,6 +701,19 @@ NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b
 RQTK-SYS-0006 = "v1:d079f6d268dec474e9b7a35fde419057dd732aff9a02f51897b1ec0eaff1df00"
 
 [[activity]]
+id = "VA-CLI-0042-01"
+requirement = "RQTK-CLI-0042"
+requirement_hash = "v1:f3885c32726803d6eb1e05434f6b446528b6234ecef519f0e476d353cda7923d"
+outcome = "passed"
+tests = ["crates/rqtk/tests/integration_test.rs::committed_agent_skills_match_the_bundled_skills"]
+commit = "f9d0cf7442f3415798028fd7fc30694dc1d1bdfb"
+tests_hash = "27cc5d3f61f3872c"
+
+[activity.upstream]
+NEED-0003 = "v1:15126426291002770867f850f31b3adda90a4ee23a7cfb5f06fd6a2a04d9fecc"
+RQTK-SYS-0003 = "v1:5169fc2b6cba136e2aa709bcdc0ef4ce76ee4df78993b736cc39df141f097681"
+
+[[activity]]
 id = "VA-CLI-005-01"
 requirement = "RQTK-CLI-0005"
 requirement_hash = "v1:df3af5edcdb4ecccf383f995c5fc09507d1852ff0a4a486221283a814dd03b93"

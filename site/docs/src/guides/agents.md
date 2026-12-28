@@ -29,6 +29,17 @@ The skills follow the open [Agent Skills](https://agentskills.io) format, so the
 
 `rqtk skills install --for claude` or `--for universal` installs for one family only; `--copy` writes copies instead of links; `--dir` installs anywhere else. The skills are compiled into the binary, so they always describe the rqtk you have. Reinstall after upgrading: untouched skills are updated, and skills you edited are kept.
 
+### Without the rqtk binary: `npx skills`
+
+The skills can also be installed with [`skills`](https://github.com/vercel-labs/skills), the package manager for agent skills, which needs Node.js but not rqtk:
+
+```bash
+npx skills add wdoppenberg/rqtk@v2.0.0              # every skill, for the agents you pick
+npx skills add wdoppenberg/rqtk@v2.0.0 --skill rqtk-requirements -a claude-code
+```
+
+Pin the tag of the rqtk you run, so the skills describe its commands. Without a tag you get the skills from `master`. `skills` installs into the same places as `rqtk skills install` (`.agents/skills/`, linked from `.claude/skills/`) and records them in its own `skills-lock.json`. Manage them with one tool or the other: `npx skills update` updates what `skills` installed. A later `rqtk skills install` takes over skills that match its own version, and keeps different ones as edited unless you pass `--force`.
+
 rqtk also adds a short block to `AGENTS.md` (and to `CLAUDE.md`, unless it already imports `@AGENTS.md`) telling agents where requirements live and when work is done. It never creates those files unless you name one with `--instructions`.
 
 ## Starting out
