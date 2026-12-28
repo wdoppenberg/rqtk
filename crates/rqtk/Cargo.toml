@@ -72,7 +72,7 @@ required-features = ["cli"]
 [dev-dependencies]
 assert_cmd = "2.0"
 jsonschema = { version = "0.61", default-features = false }
-gix = "0.83.0"
+gix = "0.84.0"
 predicates = "3.0"
 tempfile = "3.0"
 # Path only: unversioned dev-dependencies are dropped on publish, avoiding a cycle.

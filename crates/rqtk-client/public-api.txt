@@ -68,8 +68,6 @@ impl<Q, K> equivalent::Equivalent<K> for rqtk_client::views::Modification where 
 pub fn rqtk_client::views::Modification::equivalent(&self, &K) -> bool
 impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::views::Modification where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
 impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::views::Modification where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
-impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::views::Modification where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
-pub fn rqtk_client::views::Modification::equivalent(&self, &K) -> bool
 pub fn rqtk_client::views::Modification::equivalent(&self, &K) -> bool
 pub fn rqtk_client::views::Modification::equivalent(&self, &K) -> bool
 impl<T, U> core::convert::Into<U> for rqtk_client::views::Modification where U: core::convert::From<T>
@@ -1001,8 +999,6 @@ impl<Q, K> equivalent::Equivalent<K> for rqtk_client::ErrorCode where Q: core::c
 pub fn rqtk_client::ErrorCode::equivalent(&self, &K) -> bool
 impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::ErrorCode where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
 impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::ErrorCode where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
-impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::ErrorCode where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
-pub fn rqtk_client::ErrorCode::equivalent(&self, &K) -> bool
 pub fn rqtk_client::ErrorCode::equivalent(&self, &K) -> bool
 pub fn rqtk_client::ErrorCode::equivalent(&self, &K) -> bool
 impl<T, U> core::convert::Into<U> for rqtk_client::ErrorCode where U: core::convert::From<T>
@@ -1092,8 +1088,6 @@ impl<Q, K> equivalent::Equivalent<K> for rqtk_client::LinkKind where Q: core::cm
 pub fn rqtk_client::LinkKind::equivalent(&self, &K) -> bool
 impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::LinkKind where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
 impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::LinkKind where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
-impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::LinkKind where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
-pub fn rqtk_client::LinkKind::equivalent(&self, &K) -> bool
 pub fn rqtk_client::LinkKind::equivalent(&self, &K) -> bool
 pub fn rqtk_client::LinkKind::equivalent(&self, &K) -> bool
 impl<T, U> core::convert::Into<U> for rqtk_client::LinkKind where U: core::convert::From<T>
@@ -1169,8 +1163,6 @@ impl<Q, K> equivalent::Equivalent<K> for rqtk_client::Origin where Q: core::cmp:
 pub fn rqtk_client::Origin::equivalent(&self, &K) -> bool
 impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::Origin where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
 impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::Origin where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
-impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::Origin where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
-pub fn rqtk_client::Origin::equivalent(&self, &K) -> bool
 pub fn rqtk_client::Origin::equivalent(&self, &K) -> bool
 pub fn rqtk_client::Origin::equivalent(&self, &K) -> bool
 impl<T, U> core::convert::Into<U> for rqtk_client::Origin where U: core::convert::From<T>
@@ -1310,8 +1302,6 @@ impl<Q, K> equivalent::Equivalent<K> for rqtk_client::Error where Q: core::cmp::
 pub fn rqtk_client::Error::equivalent(&self, &K) -> bool
 impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::Error where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
 impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::Error where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
-impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::Error where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
-pub fn rqtk_client::Error::equivalent(&self, &K) -> bool
 pub fn rqtk_client::Error::equivalent(&self, &K) -> bool
 pub fn rqtk_client::Error::equivalent(&self, &K) -> bool
 impl<T, U> core::convert::Into<U> for rqtk_client::Error where U: core::convert::From<T>
@@ -1394,8 +1384,6 @@ impl<Q, K> equivalent::Equivalent<K> for rqtk_client::Filter where Q: core::cmp:
 pub fn rqtk_client::Filter::equivalent(&self, &K) -> bool
 impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::Filter where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
 impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::Filter where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
-impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::Filter where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
-pub fn rqtk_client::Filter::equivalent(&self, &K) -> bool
 pub fn rqtk_client::Filter::equivalent(&self, &K) -> bool
 pub fn rqtk_client::Filter::equivalent(&self, &K) -> bool
 impl<T, U> core::convert::Into<U> for rqtk_client::Filter where U: core::convert::From<T>
@@ -1473,8 +1461,6 @@ impl<Q, K> equivalent::Equivalent<K> for rqtk_client::Link where Q: core::cmp::E
 pub fn rqtk_client::Link::equivalent(&self, &K) -> bool
 impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::Link where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
 impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::Link where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
-impl<Q, K> hashbrown::Equivalent<K> for rqtk_client::Link where Q: core::cmp::Eq + ?core::marker::Sized, K: core::borrow::Borrow<Q> + ?core::marker::Sized
-pub fn rqtk_client::Link::equivalent(&self, &K) -> bool
 pub fn rqtk_client::Link::equivalent(&self, &K) -> bool
 pub fn rqtk_client::Link::equivalent(&self, &K) -> bool
 impl<T, U> core::convert::Into<U> for rqtk_client::Link where U: core::convert::From<T>
