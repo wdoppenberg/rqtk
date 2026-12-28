@@ -1866,3 +1866,147 @@ fn impact_sees_a_changed_sibling_interface() {
         "{impact}"
     );
 }
+
+// ── add-interfaces ───────────────────────────────────────────────────────────
+
+fn add_interfaces(tree: &Path) -> Value {
+    json(rqtk(tree).args(["add-interfaces", "api/openapi.yaml", "--category", "SYS"]))
+}
+
+fn created_ids(report: &Value) -> Vec<String> {
+    report["created"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["id"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+#[verifies("VA-CLI-0040-01")]
+#[test]
+fn add_interfaces_writes_one_requirement_per_unnamed_operation() {
+    let m = Mono::new();
+    let users = m.tree("users");
+    let report = add_interfaces(&users);
+    // GET /users/{id} is named by USR-SYS-0001 already; only GET /health is new.
+    assert_eq!(report["format"], "openapi", "{report}");
+    assert_eq!(report["existing"], 1, "{report}");
+    assert_eq!(created_ids(&report), ["USR-SYS-0002"], "{report}");
+    assert_eq!(report["created"][0]["operation"], "GET /health");
+    assert_eq!(report["created"][0]["element"], "#/paths/~1health/get");
+
+    let file = fs::read_to_string(users.join(".rqtk/requirements/SYS/USR-SYS-0002.toml")).unwrap();
+    assert!(file.contains("type = \"Interface\""), "{file}");
+    assert!(
+        file.contains("The Users interface shall provide the `GET /health` operation"),
+        "{file}"
+    );
+    assert!(lint_codes(&users).is_empty(), "{:?}", lint_codes(&users));
+
+    // The sibling tree can consume the new requirement at once.
+    m.req(
+        "app",
+        "REQ-SYS-0002",
+        "Functional",
+        "The app shall show whether the user service is up.",
+        "\n[trace]\nconsumes = [\"users:USR-SYS-0002\"]\n",
+    );
+    let app = m.tree("app");
+    assert!(lint_codes(&app).is_empty(), "{:?}", lint_codes(&app));
+
+    // A dry run writes nothing.
+    m.write(
+        "users/api/openapi.yaml",
+        &API.replace(
+            "components:",
+            "  /ping:\n    get:\n      responses: {\"200\": {description: ok}}\ncomponents:",
+        ),
+    );
+    let dry = json(rqtk(&users).args([
+        "add-interfaces",
+        "api/openapi.yaml",
+        "--category",
+        "SYS",
+        "--dry-run",
+    ]));
+    assert_eq!(created_ids(&dry), ["USR-SYS-0003"], "{dry}");
+    assert!(
+        !users
+            .join(".rqtk/requirements/SYS/USR-SYS-0003.toml")
+            .exists()
+    );
+}
+
+#[verifies("VA-CLI-0040-02")]
+#[test]
+fn add_interfaces_again_adds_only_new_operations() {
+    let m = Mono::new();
+    let users = m.tree("users");
+    add_interfaces(&users);
+    let again = add_interfaces(&users);
+    assert_eq!(created_ids(&again), Vec::<String>::new(), "{again}");
+    assert_eq!(again["existing"], 2, "{again}");
+
+    m.write(
+        "users/api/openapi.yaml",
+        &API.replace(
+            "components:",
+            "  /users:\n    post:\n      summary: Create a user\n      responses: {\"201\": {description: created}}\n    get:\n      responses: {\"200\": {description: ok}}\ncomponents:",
+        ),
+    );
+    let third = add_interfaces(&users);
+    assert_eq!(
+        created_ids(&third),
+        ["USR-SYS-0003", "USR-SYS-0004"],
+        "{third}"
+    );
+    let labels: Vec<&str> = third["created"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["operation"].as_str().unwrap())
+        .collect();
+    assert_eq!(labels, ["GET /users", "POST /users"]);
+    let post = fs::read_to_string(users.join(".rqtk/requirements/SYS/USR-SYS-0004.toml")).unwrap();
+    assert!(post.contains("title = \"Create a user\""), "{post}");
+    assert!(lint_codes(&users).is_empty(), "{:?}", lint_codes(&users));
+}
+
+#[verifies("VA-CLI-0041-01")]
+#[test]
+fn add_interfaces_lists_requirements_whose_operation_is_gone() {
+    let m = Mono::new();
+    let users = m.tree("users");
+    add_interfaces(&users);
+    m.write(
+        "users/api/openapi.yaml",
+        &API.replace("/health:", "/status:"),
+    );
+    let report = add_interfaces(&users);
+    assert_eq!(created_ids(&report), ["USR-SYS-0003"], "{report}");
+    assert_eq!(report["stale"][0]["id"], "USR-SYS-0002", "{report}");
+    assert_eq!(report["stale"][0]["element"], "#/paths/~1health/get");
+    assert_eq!(report["stale"].as_array().unwrap().len(), 1, "{report}");
+}
+
+#[test]
+fn add_interfaces_refuses_what_it_cannot_read() {
+    let m = Mono::new();
+    let users = m.tree("users");
+    for (spec, message) in [
+        ("../app/.rqtk/config.toml", "inside the tree"),
+        ("api/missing.yaml", "is not a file"),
+        (".rqtk/config.toml", "not an OpenAPI document"),
+    ] {
+        rqtk(&users)
+            .args(["add-interfaces", spec, "--category", "SYS"])
+            .assert()
+            .code(2)
+            .stderr(predicate::str::contains(message));
+    }
+    rqtk(&users)
+        .args(["add-interfaces", "api/openapi.yaml", "--category", "NOPE"])
+        .assert()
+        .code(2)
+        .stderr(predicate::str::contains("unknown category"));
+}

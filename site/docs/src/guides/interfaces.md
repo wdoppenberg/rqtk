@@ -24,19 +24,35 @@ element = "#/paths/~1users~1{id}/get"
 | Field | Meaning |
 |---|---|
 | `format` | `openapi`, `protobuf`, `asyncapi`, `jsonschema` or `other` |
-| `path` | Repository-relative path. For formats other than `openapi`, a glob such as `proto/**/*.proto` |
-| `element` | The part of the definition the requirement governs. For OpenAPI, a JSON pointer (`~1` encodes `/`); free-form otherwise |
+| `path` | Repository-relative path. For an entry without an element and a format other than `openapi`, a glob such as `proto/**/*.proto` |
+| `element` | The part of the definition the requirement governs. For OpenAPI and AsyncAPI, a JSON pointer (`~1` encodes `/`); free-form otherwise |
 
 Many requirements can share one spec file, each pointing at a different element.
 
 The spec content is part of the requirement's [content hash](../reference/stability.md), so editing the contract puts the requirement under review exactly like editing its statement:
 
 - **OpenAPI 3.0 and 3.1** (YAML or JSON) are parsed. rqtk follows every `$ref`, within the file and to other files, so a contract split across files is complete. It checks that `element` exists, and hashes only that element plus everything it references, in a canonical form. When the element is an operation, the hash also covers what applies to it from outside its own node: parameters declared on the path, `servers`, the document's `security`, and the security schemes the operation or document uses. Changing `GET /users/{id}`, the `User` schema it returns, or the `{id}` parameter declared on the path changes this requirement's hash. Changing an unrelated operation, reformatting, reordering keys or switching between YAML and JSON does not.
+- **AsyncAPI 2 and 3** entries with an `element`, such as `#/operations/sendSignedUp` or, in AsyncAPI 2, `#/channels/user~1signedup/subscribe`, are parsed the same way: the element and everything it references, such as its channel and messages, are hashed in a canonical form. The path must name one file. Without an element, an AsyncAPI entry is hashed as whole files, like the formats below.
 - **Every other format** is hashed as whole files, with line endings normalised. rqtk doesn't follow imports in these formats, so list every file of a multi-file definition, usually with a glob. A glob skips files your repository's `.gitignore` excludes, so it matches what a commit holds.
 
-`rqtk lint` reports spec paths that match nothing ([RQ032](../reference/lint-rules.md#rq032)), unknown formats ([RQ033](../reference/lint-rules.md#rq033)), an `[interface]` table without specs ([RQ034](../reference/lint-rules.md#rq034)), OpenAPI documents it can't parse ([RQ035](../reference/lint-rules.md#rq035)), references to URLs or outside the repository ([RQ036](../reference/lint-rules.md#rq036)) and pointers that don't resolve ([RQ037](../reference/lint-rules.md#rq037)).
+`rqtk lint` reports spec paths that match nothing ([RQ032](../reference/lint-rules.md#rq032)), unknown formats ([RQ033](../reference/lint-rules.md#rq033)), an `[interface]` table without specs ([RQ034](../reference/lint-rules.md#rq034)), OpenAPI and AsyncAPI documents it can't parse ([RQ035](../reference/lint-rules.md#rq035)), references to URLs or outside the repository ([RQ036](../reference/lint-rules.md#rq036)) and pointers that don't resolve ([RQ037](../reference/lint-rules.md#rq037)).
 
 Publish a version by tagging a commit, ideally with [`rqtk baseline`](change-control.md#baselines).
+
+### One requirement per operation
+
+`rqtk add-interfaces <spec> --category <CAT>` writes an interface requirement for each operation of an OpenAPI 3 or AsyncAPI 2 or 3 document that no spec entry of the tree names yet:
+
+```console
+$ rqtk add-interfaces api/openapi.yaml --category SYS --parent USR-USR-0002
+  ✓ Interface requirements for api/openapi.yaml
+     └─ created             2
+     └─ already named       1
+  USR-SYS-0008  GET /users
+  USR-SYS-0009  POST /users
+```
+
+Each statement reads "The Users interface shall provide the `POST /users` operation as `api/openapi.yaml` specifies it." (`--subject` replaces "The Users interface"), and each has one planned activity for a contract test. Every requirement is Draft: reword the ones whose promise is more than the document says, and delete the ones nobody should trace to. Run the command again after the document changes: it adds only the new operations, and lists the requirements whose element the document no longer has, which `rqtk lint` reports as [RQ037](../reference/lint-rules.md#rq037) too.
 
 ## Consuming an interface
 
@@ -114,6 +130,20 @@ Both trees are always at the same commit, so a path source has no `ref`, nothing
 - The path must be relative and stay inside the git working tree, and the directory must hold a `.rqtk/config.toml` ([RQ047](../reference/lint-rules.md#rq047)). A source with both `path` and `git`/`ref`, or neither, is RQ047 too.
 - The other tree is read without its own interface sources, so two trees may consume each other.
 - `rqtk interfaces sync` skips path sources, and a vendored snapshot or lockfile entry for one is [RQ041](../reference/lint-rules.md#rq041).
+
+### APIs from outside rqtk
+
+A path source also covers an API whose provider doesn't use rqtk, such as a SaaS API or another team's service. Give it a tree of its own, with a copy of the provider's document and one interface requirement per operation:
+
+```sh
+mkdir -p third-party/payments
+cp ~/Downloads/payments-openapi.yaml third-party/payments/openapi.yaml
+rqtk --repo-root third-party/payments init
+rqtk --repo-root third-party/payments add-interfaces openapi.yaml --category SYS
+rqtk interfaces add payments --path third-party/payments
+```
+
+Requirements then trace to `payments:PAY-SYS-0004`. When the provider publishes a new version, copy it over the old one and run `add-interfaces` again: requirements that consume a changed operation become Suspect, new operations get requirements, and removed ones are listed. The copy is the provider's content, so review its diff before committing, as for a vendored snapshot.
 
 ## Cycles and self-references
 

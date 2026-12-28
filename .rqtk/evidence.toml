@@ -517,15 +517,14 @@ RQTK-SYS-0006 = "v1:8abc324b1de2a67b0acf455a8975579b22ffe0a5dcb50f0291b34ad208f0
 [[activity]]
 id = "VA-CLI-0028-01"
 requirement = "RQTK-CLI-0028"
-requirement_hash = "v1:d55d2dab432127567f441be7e02f42cde518966d1f69eb98ff211357f9466933"
+requirement_hash = "v1:28618e34c2529478f483264caf1c17d4028c74f01039200b7ced8a15ca38d640"
 outcome = "passed"
 tests = [
     "crates/rqtk/tests/schemas.rs::every_json_document_validates_against_its_schema",
     "crates/rqtk/tests/schemas.rs::published_schemas_are_current",
 ]
-commit = "784fb432b040b8a2a6411bbd8a9cd0fef4dbd44e"
-tests_hash = "4937179b871b344c+840fdd3fd3e7f02a"
-unchanged_tests = true
+commit = "f71dfbf944de98d98a981c6f17d96aaa549eee59"
+tests_hash = "4937179b871b344c+ca49d78af7147678"
 
 [activity.upstream]
 NEED-0003 = "v1:15126426291002770867f850f31b3adda90a4ee23a7cfb5f06fd6a2a04d9fecc"
@@ -655,6 +654,51 @@ tests_hash = "1a790045a5061308+4b87320c7b62aa28+62dc979b9e1d3bff+6cc060a7549f350
 [activity.upstream]
 NEED-0003 = "v1:15126426291002770867f850f31b3adda90a4ee23a7cfb5f06fd6a2a04d9fecc"
 RQTK-SYS-0003 = "v1:5169fc2b6cba136e2aa709bcdc0ef4ce76ee4df78993b736cc39df141f097681"
+
+[[activity]]
+id = "VA-CLI-0040-01"
+requirement = "RQTK-CLI-0040"
+requirement_hash = "v1:f146896dc31311939ee2d43563864c506a842cef49b62e4e32c67bac5a488c83"
+outcome = "passed"
+tests = ["crates/rqtk/tests/interfaces.rs::add_interfaces_writes_one_requirement_per_unnamed_operation"]
+commit = "f71dfbf944de98d98a981c6f17d96aaa549eee59"
+tests_hash = "7fbf84c1dad7c913"
+
+[activity.upstream]
+NEED-0004 = "v1:204d60a5b67fdedb914ace53324abae2c271f879b1b81382c32ed43e49d142c5"
+NEED-0005 = "v1:aa0cfa26404a1023670b07753530d9e3bd9a2b706ac970a634f3024479e392a3"
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+RQTK-SYS-0006 = "v1:d079f6d268dec474e9b7a35fde419057dd732aff9a02f51897b1ec0eaff1df00"
+
+[[activity]]
+id = "VA-CLI-0040-02"
+requirement = "RQTK-CLI-0040"
+requirement_hash = "v1:f146896dc31311939ee2d43563864c506a842cef49b62e4e32c67bac5a488c83"
+outcome = "passed"
+tests = ["crates/rqtk/tests/interfaces.rs::add_interfaces_again_adds_only_new_operations"]
+commit = "f71dfbf944de98d98a981c6f17d96aaa549eee59"
+tests_hash = "6a8dd2cf7ab10760"
+
+[activity.upstream]
+NEED-0004 = "v1:204d60a5b67fdedb914ace53324abae2c271f879b1b81382c32ed43e49d142c5"
+NEED-0005 = "v1:aa0cfa26404a1023670b07753530d9e3bd9a2b706ac970a634f3024479e392a3"
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+RQTK-SYS-0006 = "v1:d079f6d268dec474e9b7a35fde419057dd732aff9a02f51897b1ec0eaff1df00"
+
+[[activity]]
+id = "VA-CLI-0041-01"
+requirement = "RQTK-CLI-0041"
+requirement_hash = "v1:10b723e8698e09ee93b826c189939ceae500d3e5575a050fdd658e01500394ca"
+outcome = "passed"
+tests = ["crates/rqtk/tests/interfaces.rs::add_interfaces_lists_requirements_whose_operation_is_gone"]
+commit = "f71dfbf944de98d98a981c6f17d96aaa549eee59"
+tests_hash = "e286173987309615"
+
+[activity.upstream]
+NEED-0004 = "v1:204d60a5b67fdedb914ace53324abae2c271f879b1b81382c32ed43e49d142c5"
+NEED-0005 = "v1:aa0cfa26404a1023670b07753530d9e3bd9a2b706ac970a634f3024479e392a3"
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+RQTK-SYS-0006 = "v1:d079f6d268dec474e9b7a35fde419057dd732aff9a02f51897b1ec0eaff1df00"
 
 [[activity]]
 id = "VA-CLI-005-01"
@@ -2043,6 +2087,36 @@ tests_hash = "e33226180a78cf6d"
 NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
 NEED-0009 = "v1:589c3dab7d9a8cfa9a0d070b1a2ec8d96dee487560dd2d44d12c2fbd1deb1c31"
 RQTK-SYS-0008 = "v1:648a883970ae44edccc8890707ff90e6000c8a1e49b6543c7a2ade74c849ead7"
+
+[[activity]]
+id = "VA-CORE-0036-01"
+requirement = "RQTK-CORE-0036"
+requirement_hash = "v1:4fa0a29860f04833d7c48150fd866b2be3e507d08527869449d5c8b57be3ec61"
+outcome = "passed"
+tests = ["crates/rqtk-core/src/openapi.rs::an_asyncapi_element_hashes_only_what_it_reaches"]
+commit = "f71dfbf944de98d98a981c6f17d96aaa549eee59"
+tests_hash = "83b5f0267fdba00a"
+
+[activity.upstream]
+NEED-0004 = "v1:204d60a5b67fdedb914ace53324abae2c271f879b1b81382c32ed43e49d142c5"
+NEED-0005 = "v1:aa0cfa26404a1023670b07753530d9e3bd9a2b706ac970a634f3024479e392a3"
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+RQTK-SYS-0006 = "v1:d079f6d268dec474e9b7a35fde419057dd732aff9a02f51897b1ec0eaff1df00"
+
+[[activity]]
+id = "VA-CORE-0037-01"
+requirement = "RQTK-CORE-0037"
+requirement_hash = "v1:da0dfc7485be337be6ca338dce7293dbd0511e9d919363cda7b086e56347f813"
+outcome = "passed"
+tests = ["crates/rqtk-core/src/openapi.rs::a_bad_asyncapi_element_is_reported"]
+commit = "f71dfbf944de98d98a981c6f17d96aaa549eee59"
+tests_hash = "4edcf2a216dff450"
+
+[activity.upstream]
+NEED-0004 = "v1:204d60a5b67fdedb914ace53324abae2c271f879b1b81382c32ed43e49d142c5"
+NEED-0005 = "v1:aa0cfa26404a1023670b07753530d9e3bd9a2b706ac970a634f3024479e392a3"
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+RQTK-SYS-0006 = "v1:d079f6d268dec474e9b7a35fde419057dd732aff9a02f51897b1ec0eaff1df00"
 
 [[activity]]
 id = "VA-CORE-004-01"

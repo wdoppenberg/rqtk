@@ -1,0 +1,26 @@
+id = "RQTK-CLI-0040"
+title = "Interface requirements from a spec"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk add-interfaces <spec> shall create one Interface requirement for each operation of an OpenAPI 3 or AsyncAPI 2 or 3 document in the tree that no spec entry of the tree names yet, with that operation as the entry's element."
+rationale = "A team consuming an API whose provider does not use rqtk can only trace to it through interface requirements of its own; writing one per operation by hand is slow and error-prone, and re-running the command after an upstream update adds only what is new."
+
+[trace]
+parents = ["RQTK-SYS-0006"]
+satisfies = ["NEED-0004"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "Each operation gets one requirement whose spec entry resolves without findings; a second run creates nothing."
+
+[[verification.activities]]
+id = "VA-CLI-0040-01"
+name = "One requirement per operation"
+
+[[verification.activities]]
+id = "VA-CLI-0040-02"
+name = "A second run adds only new operations"

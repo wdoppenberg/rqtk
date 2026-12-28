@@ -102,6 +102,35 @@ enum Command {
         #[arg(long)]
         dry_run: bool,
     },
+    /// Add an interface requirement for each operation of an OpenAPI 3 or AsyncAPI 2 or 3
+    /// document that no requirement of this tree names yet.
+    ///
+    /// Each requirement's `[interface]` table names the document with the operation as its
+    /// element, so it changes when the operation or anything it references changes. Run it
+    /// again after updating the document: it adds only new operations, and lists the
+    /// requirements whose operation is gone.
+    AddInterfaces {
+        /// The document, relative to the tree root.
+        spec: String,
+        /// Category key from `.rqtk/config.toml` for the new requirements.
+        #[arg(long)]
+        category: String,
+        /// Requirement type from `types.allowed`.
+        #[arg(long = "type", default_value = "Interface")]
+        req_type: String,
+        /// Subject of each statement [default: "The <info.title> interface"].
+        #[arg(long)]
+        subject: Option<String>,
+        /// Parent requirement ID (repeatable, or comma-separated).
+        #[arg(long = "parent", value_delimiter = ',')]
+        parents: Vec<String>,
+        /// ID of a need the requirements satisfy (repeatable, or comma-separated).
+        #[arg(long, value_delimiter = ',')]
+        satisfies: Vec<String>,
+        /// Report what would be created without writing.
+        #[arg(long)]
+        dry_run: bool,
+    },
     /// Add a verification activity to an existing requirement.
     AddActivity {
         /// Requirement ID.
@@ -520,6 +549,26 @@ fn run(ctx: &Ctx, command: Command) -> Result<Exit, CliError> {
                 phase,
                 criteria,
                 activities,
+                dry_run,
+            },
+        ),
+        Command::AddInterfaces {
+            spec,
+            category,
+            req_type,
+            subject,
+            parents,
+            satisfies,
+            dry_run,
+        } => commands::add_interfaces::run(
+            ctx,
+            commands::add_interfaces::AddInterfacesArgs {
+                spec,
+                category,
+                req_type,
+                subject,
+                parents,
+                satisfies,
                 dry_run,
             },
         ),

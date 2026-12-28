@@ -7,6 +7,11 @@ All notable changes to the `rqtk` command line. The format follows
 ## [Unreleased]
 
 ### Changed
+- **An AsyncAPI spec entry with an `element` hashes only that element,** and what it
+  references, in a canonical form, as OpenAPI entries do. The element must be a JSON pointer
+  that resolves in an AsyncAPI 2 or 3 document named by one file (RQ035, RQ037). An entry
+  that had a free-form `element` gets a lint error, and its requirement a new content hash;
+  entries without an element are hashed as whole files, as before.
 - **`interfaces add` and `interfaces list` JSON: `git` and `ref` may be `null`,** for a path
   source, which has `path` instead. `interfaces add` reports `warning` only for a git source.
 - **The CSV export has stakeholders and needs, not only requirements.** One table, top-down:
@@ -24,6 +29,11 @@ All notable changes to the `rqtk` command line. The format follows
   own sources, so two trees may consume each other. Lint reports a path that is absolute,
   leaves the working tree or names no tree, and a source with both or neither of `path` and
   `git`/`ref` (RQ047).
+- **`rqtk add-interfaces <spec> --category <CAT>`** writes one Draft interface requirement
+  for each operation of an OpenAPI 3 or AsyncAPI 2 or 3 document that no spec entry of the
+  tree names yet, with the operation as its element. Run again after the document changes, it
+  adds only new operations and lists the requirements whose operation is gone. With a path
+  source, this lets a repository trace to an API whose provider doesn't use rqtk.
 - **`@rqtk/client` on npm.** `npm install @rqtk/client` installs the main package and the
   prebuilt addon for the platform, one of six platform packages. Releases are published with
   provenance; prereleases go to the `next` dist-tag.
