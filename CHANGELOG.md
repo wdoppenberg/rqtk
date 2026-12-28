@@ -58,8 +58,9 @@ All notable changes to the `rqtk` command line. The format follows
   source, this lets a repository trace to an API whose provider doesn't use rqtk.
 - **`@rqtk/client` on npm.** `npm install @rqtk/client` installs the main package and the
   prebuilt addon for the platform, one of six platform packages. Releases are published only
-  from GitHub Actions, through npm trusted publishing (no npm token), with provenance;
-  prereleases go to the `next` dist-tag.
+  from GitHub Actions, through npm trusted publishing (no npm token): CI stages each
+  version and a maintainer approves it, with 2FA, before it goes live. Prereleases go to
+  the `next` dist-tag.
 
 ## [2.0.0-rc.1] — 2026-11-11
 
