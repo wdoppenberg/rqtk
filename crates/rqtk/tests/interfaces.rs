@@ -2010,3 +2010,63 @@ fn add_interfaces_refuses_what_it_cannot_read() {
         .code(2)
         .stderr(predicate::str::contains("unknown category"));
 }
+
+// ── Baselines of several trees ───────────────────────────────────────────────
+
+fn baseline_names(tree: &Path) -> Vec<String> {
+    let list = json(rqtk(tree).args(["baseline", "--list"]));
+    list["baselines"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|b| {
+            format!(
+                "{} {}",
+                b["name"].as_str().unwrap(),
+                b["tag"].as_str().unwrap()
+            )
+        })
+        .collect()
+}
+
+#[verifies("VA-CLI-0043-01")]
+#[test]
+fn each_tree_baselines_under_its_own_tag() {
+    let m = Mono::new();
+    // A third tree at the root of the repository, next to `users/` and `app/`.
+    m.write(
+        ".rqtk/config.toml",
+        &config("root", "ROOT", r#""Functional""#),
+    );
+    fs::create_dir_all(m.root.join(".rqtk/requirements/SYS")).unwrap();
+    m.commit("root tree");
+    for tree in [m.tree("users"), m.tree("app"), m.root.clone()] {
+        rqtk(&tree).args(["baseline", "1.0.0"]).assert().success();
+    }
+    let tags = git(&m.root, &["tag", "--list", "rqtk/*"]);
+    let mut tags: Vec<&str> = tags.lines().collect();
+    tags.sort_unstable();
+    assert_eq!(tags, ["rqtk/1.0.0", "rqtk/app/1.0.0", "rqtk/users/1.0.0"]);
+
+    // Each tree lists and resolves only its own baselines.
+    assert_eq!(baseline_names(&m.tree("users")), ["1.0.0 rqtk/users/1.0.0"]);
+    assert_eq!(baseline_names(&m.root), ["1.0.0 rqtk/1.0.0"]);
+    m.req(
+        "users",
+        "USR-SYS-0002",
+        "Functional",
+        "The user service shall list users.",
+        "",
+    )
+    .commit("add USR-SYS-0002");
+    let diff = json(rqtk(&m.tree("users")).args(["diff", "1.0.0", "HEAD"]));
+    let added: Vec<&str> = diff["added"]
+        .as_array()
+        .unwrap_or_else(|| panic!("{diff}"))
+        .iter()
+        .map(|id| id.as_str().unwrap())
+        .collect();
+    assert_eq!(added, ["USR-SYS-0002"], "{diff}");
+    let diff = json(rqtk(&m.tree("app")).args(["diff", "1.0.0", "HEAD"]));
+    assert_eq!(diff["added"], serde_json::json!([]), "{diff}");
+}

@@ -649,7 +649,7 @@ tests = [
     "crates/rqtk/tests/integration_test.rs::new_ids_keep_the_width_the_project_uses",
 ]
 commit = "03be2991507b8d39cb15936f9f3a33513373f11f"
-tests_hash = "1a790045a5061308+4b87320c7b62aa28+62dc979b9e1d3bff+6cc060a7549f3507+736fd14772beb2b4+73964912e903538a+9a0469301258b2e0+9c342302a3ce765f+f9ebef05d4718093+fb80338eff64f79a+ff4956f62da7bae1"
+tests_hash = "1a790045a5061308+4b87320c7b62aa28+62dc979b9e1d3bff+6cc060a7549f3507+736fd14772beb2b4+73964912e903538a+7d0c907cea0c39c2+f9ebef05d4718093+fb80338eff64f79a+fc9b0839deecc32e+ff4956f62da7bae1"
 
 [activity.upstream]
 NEED-0003 = "v1:15126426291002770867f850f31b3adda90a4ee23a7cfb5f06fd6a2a04d9fecc"
@@ -716,14 +716,15 @@ RQTK-SYS-0003 = "v1:5169fc2b6cba136e2aa709bcdc0ef4ce76ee4df78993b736cc39df141f09
 [[activity]]
 id = "VA-CLI-0043-01"
 requirement = "RQTK-CLI-0043"
-requirement_hash = "v1:64cef4e0b023e3ba90d0a1023479d04a3a362cb9352ee3514d6a07466ecd570d"
+requirement_hash = "v1:3c6731de5bbd53307cc4bad5460f0d4d2ae09d32ff8deb4e14e1f6e87513f80c"
 outcome = "passed"
 tests = [
     "crates/rqtk/tests/integration_test.rs::baseline_creates_git_tag",
     "crates/rqtk/tests/integration_test.rs::baseline_rejects_invalid_semver",
+    "crates/rqtk/tests/interfaces.rs::each_tree_baselines_under_its_own_tag",
 ]
-commit = "1880babe73df77779038d3345ac107179b03889a"
-tests_hash = "b445e12a15612b04+f236a8a34c193883"
+commit = "97b7c50bbd3726c1a5f228cf5d963cf62e524a79"
+tests_hash = "88ac17cd2fa1c5bb+b445e12a15612b04+f236a8a34c193883"
 
 [activity.upstream]
 NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
@@ -1819,7 +1820,7 @@ tests = [
     "crates/rqtk/tests/integration_test.rs::lint_rule_rq102_file_name_must_match_id",
 ]
 commit = "03be2991507b8d39cb15936f9f3a33513373f11f"
-tests_hash = "0064d9bc5c5b2d73+035e88b0fcf2ff69+0e2a93caa2eeb037+1381fd9ea9969a6f+15c0d1618c9a7ed0+216bfcb618aa6a73+2a6126f73f964d75+4744ba637eb09a58+50722973049338d8+51d2e511e1bca163+52a73d86a5142e6b+59f834a76505d091+5be37d7bc8317766+5e1abe286e92acc1+62236286605a7af8+67881559fff05d83+6beca6dd05f74298+b61419d305dff36f+bacfb762976ed4fb+beccc335f53f6e64+c0f396caa8290071+c6ea84a962943daa+d25fa3863b57d0ff+d6f4f338737d1fa2+e183cb7b44efb3d0+e99b0ffa85252ddb+f2f040f2262307f7"
+tests_hash = "0064d9bc5c5b2d73+035e88b0fcf2ff69+0e2a93caa2eeb037+1381fd9ea9969a6f+1e60bd28889acf81+2a6126f73f964d75+4744ba637eb09a58+50722973049338d8+51d2e511e1bca163+52a73d86a5142e6b+59f834a76505d091+5be37d7bc8317766+5e1abe286e92acc1+5f333eb42c4686c0+62236286605a7af8+67881559fff05d83+6beca6dd05f74298+b61419d305dff36f+b8915b00c76b406e+beccc335f53f6e64+c0f396caa8290071+c6ea84a962943daa+ca9961b7847564df+d25fa3863b57d0ff+d6f4f338737d1fa2+e99b0ffa85252ddb+f2f040f2262307f7"
 
 [activity.upstream]
 NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
@@ -2306,14 +2307,15 @@ RQTK-SYS-0001 = "v1:daee0d65510a8b16e2cc789c50deb32d872e4b6552dec83a6a6f0d600297
 [[activity]]
 id = "VA-CORE-0040-01"
 requirement = "RQTK-CORE-0040"
-requirement_hash = "v1:75c580425ea612512d23b44b685d5e528d5c6fa759a089aa38ecf88bb66d7e7e"
+requirement_hash = "v1:4d65018b41512a40daa6fbc361d59dd3fd9ed3a81d3379135875a23e38d80eee"
 outcome = "passed"
 tests = [
+    "crates/rqtk/tests/integration_test.rs::the_old_require_parent_key_loads_but_fails_lint",
     "crates/rqtk/tests/schemas.rs::published_schemas_are_current",
     "crates/rqtk/tests/schemas.rs::the_projects_own_files_validate_against_the_published_schemas",
 ]
-commit = "1880babe73df77779038d3345ac107179b03889a"
-tests_hash = "010bfe17f4627a1e+1b716dbbca6e0476"
+commit = "97b7c50bbd3726c1a5f228cf5d963cf62e524a79"
+tests_hash = "010bfe17f4627a1e+1b716dbbca6e0476+51ef7c2ef2660a8b"
 
 [activity.upstream]
 NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
@@ -2330,7 +2332,7 @@ tests = [
     "crates/rqtk/tests/integration_test.rs::lint_forbidden_keyword_matches_whole_words_only",
 ]
 commit = "03be2991507b8d39cb15936f9f3a33513373f11f"
-tests_hash = "28dd10101ba8ffe8+ad0143973b2a9fbb+be9e5a56caa2b908"
+tests_hash = "3721f82e552b6996+ad0143973b2a9fbb+be9e5a56caa2b908"
 
 [activity.upstream]
 NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"

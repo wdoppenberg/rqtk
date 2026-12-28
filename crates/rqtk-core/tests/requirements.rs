@@ -54,7 +54,7 @@ levels = ["Mission-Critical"]
 [validation]
 require_rationale = true
 require_verification_method = true
-require_parent_for_levels = []
+require_parent_for_categories = []
 forbid_orphans = false
 forbid_circular_traces = true
 allow_tbd = false
@@ -350,7 +350,7 @@ levels = ["Mission-Critical"]
 [validation]
 require_rationale = true
 require_verification_method = true
-require_parent_for_levels = []
+require_parent_for_categories = []
 forbid_orphans = false
 forbid_circular_traces = false
 allow_tbd = false

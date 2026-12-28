@@ -289,7 +289,7 @@ evidence       = ["test-report-v1.pdf"]
 
 ## Baselines and diffs
 
-Baselines are annotated git tags under `refs/tags/rqtk/<version>`. They require no files, no databases, and no out-of-band state.
+Baselines are annotated git tags under `refs/tags/rqtk/<version>`, or `refs/tags/rqtk/<dir>/<version>` for a requirement tree in subdirectory `<dir>` of the repository. They require no files, no databases, and no out-of-band state.
 
 `rqtk baseline` automatically writes `baselined_at` and `baselined_by` into every requirement file (leaving the rest of each file, including comments, untouched), commits those changes, then creates the tag. No manual editing required.
 

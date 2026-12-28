@@ -370,7 +370,8 @@ pub struct ValidationRules {
     pub require_rationale: bool,
     pub require_verification_method: bool,
     /// Category keys whose requirements must have at least one parent (RQ012).
-    /// `require_parent_for_levels` is accepted as an older name.
+    /// `require_parent_for_levels`, its old name, is still read so that old revisions load,
+    /// but lint reports it (RQ048).
     #[serde(default, alias = "require_parent_for_levels")]
     pub require_parent_for_categories: Vec<String>,
     pub forbid_orphans: bool,

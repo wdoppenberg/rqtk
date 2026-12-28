@@ -124,7 +124,7 @@ impl Repository {
             )
         })?;
         let root = files.path().to_path_buf();
-        let git = GitContext::snapshot(repo, root.clone(), commit);
+        let git = GitContext::snapshot(repo, root.clone(), commit).for_tree(prefix);
         git.extract_commit(commit, &root)?;
         Self::load(root.join(prefix), git, origin, Some(files))
     }
@@ -565,7 +565,8 @@ impl Repository {
         })
     }
 
-    /// Every baseline (`rqtk/<name>` tag), oldest first.
+    /// Every baseline of this tree (`rqtk/<name>` tag, or `rqtk/<dir>/<name>` for a tree in
+    /// a subdirectory), oldest first.
     pub fn baselines(&self) -> Result<BaselinesDoc> {
         let baselines = self.set.git().baselines()?;
         Ok(BaselinesDoc {
@@ -573,7 +574,7 @@ impl Repository {
             baselines: baselines
                 .into_iter()
                 .map(|b| BaselineEntry {
-                    tag: format!("{}{}", rqtk_core::git::BASELINE_TAG_PREFIX, b.name),
+                    tag: self.set.git().baseline_tag(&b.name),
                     name: b.name.to_string(),
                     timestamp: b.timestamp.map(|t| t.to_rfc3339()),
                     message: b.message.trim_end().to_owned(),

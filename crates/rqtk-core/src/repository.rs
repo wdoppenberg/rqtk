@@ -130,6 +130,20 @@ pub fn load_config(config_path: &Path) -> Result<Config, RqtkError> {
     })
 }
 
+/// Whether the config at `path` still uses a key that rqtk 2.0 renamed (RQ048). It is read
+/// under its old name so that old revisions load.
+fn uses_renamed_key(path: &Path) -> bool {
+    #[derive(serde::Deserialize)]
+    struct Probe {
+        validation: Option<toml::Table>,
+    }
+    std::fs::read_to_string(path)
+        .ok()
+        .and_then(|text| toml::from_str::<Probe>(&text).ok())
+        .and_then(|probe| probe.validation)
+        .is_some_and(|v| v.contains_key("require_parent_for_levels"))
+}
+
 impl RequirementSet<Loaded> {
     pub fn load_from_repo_root(repo_root: impl AsRef<Path>) -> Result<Self, RqtkError> {
         let repo_root = repo_root.as_ref().to_path_buf();
@@ -171,6 +185,15 @@ impl RequirementSet<Loaded> {
             diagnostics: Vec::new(),
             blob_ids: BTreeMap::new(),
         };
+        if uses_renamed_key(&config_path) {
+            loading.diagnostics.push(
+                Diagnostic::new(
+                    "RQ048",
+                    "`validation.require_parent_for_levels` was renamed to `validation.require_parent_for_categories`; rename the key".to_owned(),
+                )
+                .file(&config_path),
+            );
+        }
         let (requirements, files_by_id) = load_items(
             &root,
             true,

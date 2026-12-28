@@ -10,6 +10,9 @@ use std::str::FromStr;
 /// The git library rqtk uses, for clients that hand repositories and object IDs around.
 pub use gix;
 
+/// The prefix of every baseline tag. A tree at the root of its git working tree tags
+/// `rqtk/<version>`; a tree in a subdirectory tags `rqtk/<dir>/<version>`, so several trees in
+/// one repository can each baseline the same version (see [`GitContext::baseline_tag`]).
 pub const BASELINE_TAG_PREFIX: &str = "rqtk/";
 
 /// A validated baseline version name: non-empty, no `/`, no whitespace.
@@ -123,6 +126,9 @@ pub struct GitContext {
     /// Set for a snapshot: the files under `workdir` are this commit's tree, extracted, and
     /// it stands in for HEAD.
     snapshot: Option<gix::ObjectId>,
+    /// The requirement tree's directory relative to `workdir`, `/`-separated; empty at the
+    /// root. It names the tree's baseline tags.
+    tree: String,
 }
 
 impl std::fmt::Debug for GitContext {
@@ -143,17 +149,43 @@ impl GitContext {
                 repository: None,
                 workdir: path.to_path_buf(),
                 snapshot: None,
+                tree: String::new(),
             });
         };
         let workdir = repo
             .workdir()
             .ok_or_else(|| RqtkError::Git("bare repositories are not supported".into()))?
             .to_path_buf();
-        Ok(Self {
+        let mut git = Self {
             repository: Some(repo.into_sync()),
             workdir,
             snapshot: None,
-        })
+            tree: String::new(),
+        };
+        git.tree = tree_dir(&git.relative(path));
+        Ok(git)
+    }
+
+    /// This context for the requirement tree at `dir`, relative to the working tree: its
+    /// baseline tags are `rqtk/<dir>/<version>`. For a snapshot of a tree in a subdirectory.
+    pub fn for_tree(mut self, dir: &Path) -> Self {
+        self.tree = tree_dir(dir);
+        self
+    }
+
+    /// The tag of this tree's baseline `name`: `rqtk/<name>` for a tree at the root of the
+    /// working tree, `rqtk/<dir>/<name>` for a tree in directory `<dir>`.
+    pub fn baseline_tag(&self, name: &BaselineName) -> String {
+        format!("{}{name}", self.baseline_tag_prefix())
+    }
+
+    /// `rqtk/`, or `rqtk/<dir>/` for a tree in directory `<dir>`.
+    fn baseline_tag_prefix(&self) -> String {
+        if self.tree.is_empty() {
+            BASELINE_TAG_PREFIX.to_owned()
+        } else {
+            format!("{BASELINE_TAG_PREFIX}{}/", self.tree)
+        }
     }
 
     /// A snapshot of `repo` at `commit`, whose tree has been extracted to `workdir`: files
@@ -163,6 +195,7 @@ impl GitContext {
             repository: Some(repo.into_sync()),
             workdir,
             snapshot: Some(commit),
+            tree: String::new(),
         }
     }
 
@@ -402,7 +435,7 @@ impl GitContext {
             .map(|sig| sig.name.to_string())
     }
 
-    /// Create an annotated tag `rqtk/<name>` at HEAD.
+    /// Create the annotated tag [`Self::baseline_tag`] at HEAD.
     pub fn create_baseline_tag(&self, name: &BaselineName, message: &str) -> Result<(), RqtkError> {
         if self.snapshot.is_some() {
             return Err(RqtkError::Git(
@@ -416,7 +449,7 @@ impl GitContext {
             .committer()
             .ok_or_else(|| RqtkError::Git("no committer identity configured".into()))
             .and_then(|r| r.map_err(|e| RqtkError::Git(e.to_string())))?;
-        let tag_name = format!("{BASELINE_TAG_PREFIX}{name}");
+        let tag_name = self.baseline_tag(name);
         self.repo()?
             .tag(
                 &tag_name,
@@ -430,9 +463,10 @@ impl GitContext {
         Ok(())
     }
 
-    /// List all `rqtk/*` baseline tags in chronological order.
+    /// This tree's baselines, from its tags (see [`Self::baseline_tag`]), in chronological
+    /// order. A tree at the root skips the tags of trees in subdirectories.
     pub fn baselines(&self) -> Result<Vec<Baseline>, RqtkError> {
-        let prefix = format!("refs/tags/{BASELINE_TAG_PREFIX}");
+        let prefix = format!("refs/tags/{}", self.baseline_tag_prefix());
         let mut baselines = Vec::new();
 
         let repo = self.repo()?;
@@ -451,6 +485,9 @@ impl GitContext {
             let Some(version) = full_name.strip_prefix(&prefix) else {
                 continue;
             };
+            if version.contains('/') {
+                continue;
+            }
 
             let direct_oid = match ref_.try_id() {
                 Some(id) => id.detach(),
@@ -680,7 +717,8 @@ impl GitContext {
     /// Compute the semantic diff between two arbitrary git refs (branch, SHA, HEAD, or baseline name).
     ///
     /// Accepts the same forms as `git rev-parse`: `HEAD`, `origin/main`, a full SHA, a branch
-    /// name, or a bare baseline version like `1.0.0` (resolved as `refs/tags/rqtk/1.0.0`).
+    /// name, or a bare baseline version like `1.0.0` (resolved as this tree's baseline tag,
+    /// `refs/tags/rqtk/1.0.0` at the root).
     pub fn diff_refs(
         &self,
         from: &str,
@@ -827,7 +865,7 @@ impl GitContext {
             vec![format!("refs/remotes/{spec}")]
         } else {
             vec![
-                format!("refs/tags/{BASELINE_TAG_PREFIX}{spec}"),
+                format!("refs/tags/{}{spec}", self.baseline_tag_prefix()),
                 format!("refs/heads/{spec}"),
                 format!("refs/tags/{spec}"),
             ]
@@ -1004,7 +1042,7 @@ impl GitContext {
     }
 
     fn resolve_baseline_tree_id(&self, name: &BaselineName) -> Result<gix::ObjectId, RqtkError> {
-        let ref_name = format!("refs/tags/{BASELINE_TAG_PREFIX}{name}");
+        let ref_name = format!("refs/tags/{}", self.baseline_tag(name));
         let repo = self.repo()?;
         let mut ref_ = repo
             .find_reference(ref_name.as_str())
@@ -1195,4 +1233,15 @@ fn write_tree(
         }
     }
     Ok(())
+}
+
+/// `dir` as a `/`-separated relative path; empty for the root.
+fn tree_dir(dir: &Path) -> String {
+    dir.components()
+        .filter_map(|c| match c {
+            std::path::Component::Normal(part) => Some(part.to_string_lossy().into_owned()),
+            _ => None,
+        })
+        .collect::<Vec<_>>()
+        .join("/")
 }
