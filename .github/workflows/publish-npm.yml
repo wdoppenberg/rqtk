@@ -175,10 +175,11 @@ jobs:
           node smoke-client.mjs ../crates/rqtk/tests/fixtures/firesat-obc
 
 
-  # On a version tag: publish what the smoke jobs installed. npm trusted publishing (OIDC, with
-  # provenance) needs each package to exist first, so the first release of a package uses the
-  # NPM_TOKEN secret; once trusted publishing is configured on npmjs.com for all seven
-  # packages (workflow publish-npm.yml, environment npm), the secret can be removed.
+  # On a version tag: publish what the smoke jobs installed, with npm trusted publishing: npm
+  # trusts this workflow through GitHub's OIDC token, so no npm token exists anywhere, and
+  # every package gets a provenance statement. Each of the seven packages needs a trusted
+  # publisher on npmjs.com: repository wdoppenberg/rqtk, workflow publish-npm.yml,
+  # environment npm.
   publish:
     needs: smoke
     if: startsWith(github.ref, 'refs/tags/v')
@@ -192,16 +193,20 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: npm with trusted publishing
+        run: |
+          npm install --global npm@^11.5.1
+          npm --version
       - uses: actions/download-artifact@v8
         with:
           name: npm-packages
           path: dist
       - name: Publish
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           # A prerelease (2.0.0-rc.1) goes to the `next` dist-tag, so `latest` stays stable.
           case "$GITHUB_REF_NAME" in *-*) tag=next ;; *) tag=latest ;; esac
           for pkg in dist/rqtk-client-[a-z]*.tgz dist/rqtk-client-[0-9]*.tgz; do
-            npm publish "$pkg" --access public --provenance --tag "$tag"
+            npm publish "$pkg" --access public --tag "$tag"
           done
