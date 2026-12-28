@@ -26,6 +26,7 @@ pub mod search;
 pub mod skills;
 pub mod trace;
 pub mod verify;
+pub mod workspace;
 
 use rqtk_core::{Evidence, RequirementSet, RqtkError, SourceLink, Validated};
 

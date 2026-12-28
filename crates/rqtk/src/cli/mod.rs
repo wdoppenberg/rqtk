@@ -26,9 +26,10 @@ Exit codes:
 #[derive(Debug, Parser)]
 #[command(name = "rqtk", version, about = "Requirements Toolkit", after_help = AFTER_HELP)]
 struct Cli {
-    /// Repository root (the directory containing `.rqtk/`).
-    #[arg(long, global = true, default_value = ".")]
-    repo_root: PathBuf,
+    /// Repository root (the directory containing `.rqtk/`) [default: the nearest one at or
+    /// above the working directory, within the git working tree].
+    #[arg(long, global = true)]
+    repo_root: Option<PathBuf>,
     /// Print one JSON document to stdout instead of text. Errors go to stderr as JSON.
     #[arg(long, global = true)]
     json: bool,
@@ -180,7 +181,11 @@ enum Command {
         dry_run: bool,
     },
     /// Check every file against the schema, the config and the `verifies` links in source.
-    Lint,
+    Lint {
+        /// Lint every member of the workspace (`.rqtk/workspace.toml`) and the workspace itself.
+        #[arg(long)]
+        workspace: bool,
+    },
     /// Everything relevant to one requirement, need or stakeholder: links, tests, status,
     /// evidence and lint findings. Designed as the briefing for working on an item.
     Context { id: String },
@@ -203,6 +208,9 @@ enum Command {
         /// Print only the one-line summary.
         #[arg(short, long)]
         short: bool,
+        /// Report every member of the workspace (`.rqtk/workspace.toml`).
+        #[arg(long)]
+        workspace: bool,
     },
     /// Print the traceability graph of stakeholders, needs and requirements.
     Graph {
@@ -248,6 +256,9 @@ enum Command {
         /// Report what would be recorded without writing.
         #[arg(long)]
         dry_run: bool,
+        /// Record the results in every member of the workspace (`.rqtk/workspace.toml`).
+        #[arg(long)]
+        workspace: bool,
     },
     /// Confirm a requirement still holds after something it depends on changed.
     ///
@@ -299,7 +310,7 @@ enum Command {
     },
     /// Print the JSON Schema of a file kind, or list the kinds.
     Schema {
-        /// config, requirement, need, stakeholder or evidence.
+        /// config, requirement, need, stakeholder, evidence or workspace.
         kind: Option<String>,
     },
     /// Explain a lint rule and how to fix it, or list all rules.
@@ -307,6 +318,11 @@ enum Command {
     /// Agent skills for working with rqtk in coding agents (Claude Code, Codex, …).
     #[command(subcommand)]
     Skills(SkillsCommand),
+    /// Several requirement trees in one repository, listed in `.rqtk/workspace.toml`.
+    ///
+    /// `lint`, `coverage` and `verify` take `--workspace` to run on every member.
+    #[command(subcommand)]
+    Workspace(WorkspaceCommand),
     /// Consume interface requirements published by other repositories.
     ///
     /// A provider marks requirements as interfaces with an `[interface]` table. A consumer
@@ -355,6 +371,18 @@ enum InterfacesCommand {
     Remove { alias: String },
     /// List declared providers with the commit they are pinned to.
     List,
+}
+
+#[derive(Debug, Subcommand)]
+enum WorkspaceCommand {
+    /// List the members with their project names and ID prefixes.
+    List,
+    /// Write `.rqtk/workspace.toml` at the top of the git working tree, listing every tree.
+    Init {
+        /// Print the file without writing it.
+        #[arg(long)]
+        dry_run: bool,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -418,14 +446,21 @@ where
         }
     };
     let ctx = Ctx {
-        root: cli.repo_root.clone(),
+        root: root_for(&cli),
         format: if cli.json { Format::Json } else { Format::Text },
     };
     quiet_broken_pipes();
+    if needs_tree(&cli.command)
+        && rqtk_core::workspace::is_workspace(&ctx.root)
+        && !rqtk_core::workspace::is_tree(&ctx.root)
+    {
+        let err = commands::workspace::not_a_tree(&ctx.root);
+        output::error(&ctx, &err);
+        return err.exit_code();
+    }
     let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(&ctx, cli.command)));
     match outcome {
-        Ok(Ok(Exit::Ok)) => 0,
-        Ok(Ok(Exit::Findings)) => 1,
+        Ok(Ok(exit)) => exit.code(),
         Ok(Err(err)) => {
             output::error(&ctx, &err);
             err.exit_code()
@@ -435,6 +470,52 @@ where
         Err(payload) if is_broken_pipe(payload.as_ref()) => 0,
         Err(payload) => std::panic::resume_unwind(payload),
     }
+}
+
+/// The directory the command works in: `--repo-root`, else for commands that create a tree
+/// or work outside one the working directory, else the nearest tree at or above it (or the
+/// workspace top that stopped the search).
+fn root_for(cli: &Cli) -> PathBuf {
+    if let Some(root) = &cli.repo_root {
+        return root.clone();
+    }
+    let here = PathBuf::from(".");
+    if matches!(
+        cli.command,
+        Command::Init { .. }
+            | Command::Skills(_)
+            | Command::Schema { .. }
+            | Command::Explain { .. }
+    ) {
+        return here;
+    }
+    match rqtk_core::workspace::find_tree(&here) {
+        Some(rqtk_core::workspace::Found::Tree(dir))
+        | Some(rqtk_core::workspace::Found::WorkspaceTop(dir)) => dir,
+        None => here,
+    }
+}
+
+/// Whether the command works on one tree, so it cannot run in a workspace's top directory
+/// that holds none.
+fn needs_tree(command: &Command) -> bool {
+    !matches!(
+        command,
+        Command::Init { .. }
+            | Command::Skills(_)
+            | Command::Schema { .. }
+            | Command::Explain { .. }
+            | Command::Workspace(_)
+            | Command::Lint { workspace: true }
+            | Command::Coverage {
+                workspace: true,
+                ..
+            }
+            | Command::Verify {
+                workspace: true,
+                ..
+            }
+    )
 }
 
 /// Whether a panic came from printing to a closed pipe.
@@ -620,7 +701,10 @@ fn run(ctx: &Ctx, command: Command) -> Result<Exit, CliError> {
                 dry_run,
             },
         ),
-        Command::Lint => commands::lint::run(ctx),
+        Command::Lint { workspace: true } => {
+            commands::workspace::run(ctx, &commands::workspace::Command::Lint)
+        }
+        Command::Lint { workspace: false } => commands::lint::run(ctx),
         Command::Context { id } => commands::context::run(ctx, &id),
         Command::Impact { base } => commands::impact::run(ctx, &base),
         Command::Trace { id } => commands::trace::run(ctx, id),
@@ -628,6 +712,20 @@ fn run(ctx: &Ctx, command: Command) -> Result<Exit, CliError> {
             strict,
             allow,
             short,
+            workspace: true,
+        } => commands::workspace::run(
+            ctx,
+            &commands::workspace::Command::Coverage {
+                strict,
+                allow,
+                short,
+            },
+        ),
+        Command::Coverage {
+            strict,
+            allow,
+            short,
+            workspace: false,
         } => commands::coverage::run(ctx, strict, &allow, short),
         Command::Graph { format } => commands::graph::run(ctx, format),
         Command::Baseline {
@@ -645,6 +743,20 @@ fn run(ctx: &Ctx, command: Command) -> Result<Exit, CliError> {
             results,
             check,
             dry_run,
+            workspace: true,
+        } => commands::workspace::run(
+            ctx,
+            &commands::workspace::Command::Verify(commands::verify::VerifyArgs {
+                results,
+                check,
+                dry_run,
+            }),
+        ),
+        Command::Verify {
+            results,
+            check,
+            dry_run,
+            workspace: false,
         } => commands::verify::run(
             ctx,
             commands::verify::VerifyArgs {
@@ -712,6 +824,10 @@ fn run(ctx: &Ctx, command: Command) -> Result<Exit, CliError> {
         }
         Command::Interfaces(InterfacesCommand::List) => commands::interfaces::list(ctx),
         Command::Skills(SkillsCommand::List) => commands::skills::list(ctx),
+        Command::Workspace(WorkspaceCommand::List) => commands::workspace::list(ctx),
+        Command::Workspace(WorkspaceCommand::Init { dry_run }) => {
+            commands::workspace::init(ctx, dry_run)
+        }
         Command::Skills(SkillsCommand::Install {
             targets,
             dir,

@@ -11,6 +11,7 @@ pub const KINDS: &[(&str, &str)] = &[
     ("need", ".rqtk/needs/<ID>.toml"),
     ("stakeholder", ".rqtk/stakeholders/<ID>.toml"),
     ("evidence", ".rqtk/evidence.toml"),
+    ("workspace", ".rqtk/workspace.toml"),
 ];
 
 /// The JSON Schema for file kind `kind` (see [`KINDS`]), or `None` for an unknown kind.
@@ -21,6 +22,7 @@ pub fn json_schema(kind: &str) -> Option<serde_json::Value> {
         "need" => schema_for!(Need),
         "stakeholder" => schema_for!(Stakeholder),
         "evidence" => schema_for!(EvidenceFile),
+        "workspace" => schema_for!(crate::workspace::WorkspaceConfig),
         _ => return None,
     };
     serde_json::to_value(schema).ok()

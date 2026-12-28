@@ -1,0 +1,24 @@
+id = "RQTK-SYS-0009"
+title = "Workspace of trees in one repository"
+category = "SYS"
+type = "Functional"
+state = "Draft"
+priority = "High"
+statement = "rqtk shall check every requirement tree that a repository declares as a member of its workspace in one run, with one result for the whole workspace."
+rationale = "A monorepo's CI needs one gate over all of its trees, and problems that only show between trees (clashing IDs, consumed trees nobody checks) need a place to be found."
+
+[trace]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "System"
+phase = "Release"
+success_criteria = "A repository with a workspace of several trees is linted, verified and checked for coverage in one command whose exit code reflects every member."
+
+[[verification.activities]]
+id = "VA-SYS-0009-01"
+name = "Check a workspace in one run"
+
+[allocation]
+subsystems = ["CLI", "CORE"]

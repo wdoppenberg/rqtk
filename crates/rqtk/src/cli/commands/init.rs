@@ -25,6 +25,9 @@ pub struct Report {
     /// The pre-commit hook, when `--hook` installed it.
     #[serde(skip_serializing_if = "Option::is_none")]
     hook: Option<PathBuf>,
+    /// The workspace the new tree is inside, and whether its members include the tree.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    workspace: Option<super::workspace::Membership>,
 }
 
 #[derive(Default)]
@@ -75,7 +78,10 @@ pub fn execute(ctx: &Ctx, args: &InitArgs<'_>) -> Result<Report, CliError> {
         ));
     }
     let mut warnings = Vec::new();
-    let in_git = root.ancestors().any(|dir| dir.join(".git").exists());
+    let in_git = std::path::absolute(root)
+        .unwrap_or_else(|_| root.clone())
+        .ancestors()
+        .any(|dir| dir.join(".git").exists());
     if !in_git {
         warnings.push(
             "not inside a git repository: `impact`, `diff`, `log` and `baseline` need git history, and `verify` can't record a commit"
@@ -116,6 +122,7 @@ pub fn execute(ctx: &Ctx, args: &InitArgs<'_>) -> Result<Report, CliError> {
         }
         (false, _) => None,
     };
+    let workspace = super::workspace::membership(root);
     Ok(Report {
         created,
         dry_run,
@@ -123,6 +130,7 @@ pub fn execute(ctx: &Ctx, args: &InitArgs<'_>) -> Result<Report, CliError> {
         prefix,
         warnings,
         hook,
+        workspace,
     })
 }
 
@@ -212,6 +220,18 @@ pub fn print(report: &Report) {
     output::success(label, &pairs);
     for warning in &report.warnings {
         output::warning(warning);
+    }
+    match &report.workspace {
+        Some(ws) if ws.member => output::success(
+            "Member of the workspace",
+            &[("workspace", &ws.file.display().to_string())],
+        ),
+        Some(ws) => output::warning(&format!(
+            "not a member of the workspace in {}: add \"{}\" to `members` so `--workspace` checks it",
+            ws.file.display(),
+            ws.entry
+        )),
+        None => {}
     }
 }
 

@@ -1,0 +1,25 @@
+id = "RQTK-CORE-0042"
+title = "Nested trees are not scanned"
+category = "CORE"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk shall leave out of a tree's `verifies` annotation scan every subdirectory that holds another tree's `.rqtk/config.toml`."
+rationale = "A nested tree's tests verify that tree's activities; scanning them from the outer tree reports them as unknown activities (RQ028), or matches the wrong activity when IDs coincide."
+
+[trace]
+parents = ["RQTK-SYS-0009"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "An annotation in a nested tree is absent from the outer tree's scan and present in the nested tree's."
+
+[[verification.activities]]
+id = "VA-CORE-0042-01"
+name = "Skip nested trees when scanning"
+
+[allocation]
+components = ["rqtk-core"]

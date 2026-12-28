@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use console::style;
-use rqtk_client::views::NeedStatus;
+use rqtk_client::views::{CoverageDoc, NeedStatus};
 use rqtk_core::{ActivityState, ClosureStatus, RequirementVerification, SuspectReason};
 
 use crate::cli::error::CliError;
@@ -19,24 +19,34 @@ pub enum Allow {
 pub fn run(ctx: &Ctx, strict: bool, allow: &[Allow], short: bool) -> Result<Exit, CliError> {
     let repo = super::open(ctx)?;
     let doc = repo.coverage();
-    let summary: &BTreeMap<ClosureStatus, usize> = &doc.summary;
-    let needs = &doc.needs;
-    let unsatisfied = doc.unsatisfied_needs;
-    let consumed = &doc.consumed;
+    let exit = exit_for(&doc, strict, allow);
+    if ctx.json() {
+        output::json(&doc)?;
+    } else {
+        print(&repo, &doc, short);
+    }
+    Ok(exit)
+}
 
+/// Exit 1 with `strict` unless every requirement is Verified (or in a state `allow`
+/// accepts) and every need is satisfied.
+pub(crate) fn exit_for(doc: &CoverageDoc, strict: bool, allow: &[Allow]) -> Exit {
     let accepted = |status: &ClosureStatus| match status {
         ClosureStatus::Verified => true,
         ClosureStatus::Planned => allow.contains(&Allow::Planned),
         ClosureStatus::InProgress => allow.contains(&Allow::InProgress),
         ClosureStatus::Suspect | ClosureStatus::Failed | ClosureStatus::Gap => false,
     };
-    let failing = summary.keys().any(|s| !accepted(s)) || unsatisfied > 0;
-    let exit = Exit::findings_if(strict && failing);
+    let failing = doc.summary.keys().any(|s| !accepted(s)) || doc.unsatisfied_needs > 0;
+    Exit::findings_if(strict && failing)
+}
 
-    if ctx.json() {
-        output::json(&doc)?;
-        return Ok(exit);
-    }
+/// Print `doc`, the coverage of `repo`, as text.
+pub(crate) fn print(repo: &rqtk_client::Repository, doc: &CoverageDoc, short: bool) {
+    let summary: &BTreeMap<ClosureStatus, usize> = &doc.summary;
+    let needs = &doc.needs;
+    let unsatisfied = doc.unsatisfied_needs;
+    let consumed = &doc.consumed;
 
     // ── needs satisfaction ────────────────────────────────────────────────────
     let has_needs = !needs.is_empty();
@@ -123,7 +133,6 @@ pub fn run(ctx: &Ctx, strict: bool, allow: &[Allow], short: bool) -> Result<Exit
         }
     }
     println!();
-    Ok(exit)
 }
 
 fn print_unsatisfied(set: &rqtk_core::RequirementSet<rqtk_core::Validated>, needs: &[NeedStatus]) {

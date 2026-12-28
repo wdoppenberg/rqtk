@@ -38,11 +38,23 @@ pub enum Exit {
     Ok,
     /// Exit 1: the command worked and found problems (lint errors, failed verification, …).
     Findings,
+    /// Exit with this code, whose cause was already reported: the highest code of the
+    /// members of a workspace.
+    Code(u8),
 }
 
 impl Exit {
     pub fn findings_if(condition: bool) -> Self {
         if condition { Exit::Findings } else { Exit::Ok }
+    }
+
+    /// The process exit code.
+    pub fn code(self) -> u8 {
+        match self {
+            Exit::Ok => 0,
+            Exit::Findings => 1,
+            Exit::Code(code) => code,
+        }
     }
 }
 

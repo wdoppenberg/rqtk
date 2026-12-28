@@ -1,0 +1,25 @@
+id = "RQTK-CORE-0041"
+title = "Workspace members"
+category = "CORE"
+type = "Interface"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk shall read a workspace's members from `.rqtk/workspace.toml`, taking each `members` entry as a directory path or a glob over path components, keeping only directories that hold `.rqtk/config.toml` and leaving out those an `exclude` entry matches."
+rationale = "An explicit list, like Cargo's, is predictable and leaves test fixture trees out; globs keep it short as services are added."
+
+[trace]
+parents = ["RQTK-SYS-0009"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "Globs pick up trees and skip other directories, excluded trees are left out, and a plain path that is not a tree is reported as RQ051."
+
+[[verification.activities]]
+id = "VA-CORE-0041-01"
+name = "Resolve members, globs and excludes"
+
+[allocation]
+components = ["rqtk-core"]

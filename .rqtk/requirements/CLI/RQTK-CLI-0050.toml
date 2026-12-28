@@ -1,0 +1,25 @@
+id = "RQTK-CLI-0050"
+title = "Commands across a workspace"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk lint, coverage and verify with `--workspace` shall run on every member of the nearest workspace, report each member's result followed by the workspace's own findings, and exit with the highest exit code of any of them."
+rationale = "One CI step covers the whole repository; each member's result keeps the shape it has on its own, so tools that read one tree read a workspace too."
+
+[trace]
+parents = ["RQTK-SYS-0009"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "Each member's document appears under its path, workspace findings follow, and one failing member makes the command exit 1."
+
+[[verification.activities]]
+id = "VA-CLI-0050-01"
+name = "lint, coverage and verify --workspace"
+
+[allocation]
+components = ["rqtk"]

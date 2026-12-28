@@ -130,6 +130,7 @@ Both trees are always at the same commit, so a path source has no `ref`, nothing
 - The path must be relative and stay inside the git working tree, and the directory must hold a `.rqtk/config.toml` ([RQ047](../reference/lint-rules.md#rq047)). A source with both `path` and `git`/`ref`, or neither, is RQ047 too.
 - The other tree is read without its own interface sources, so two trees may consume each other.
 - `rqtk interfaces sync` skips path sources, and a vendored snapshot or lockfile entry for one is [RQ041](../reference/lint-rules.md#rq041).
+- To lint, verify and check coverage of all the trees in one run, list them in a [workspace](workspaces.md).
 
 ### APIs from outside rqtk
 

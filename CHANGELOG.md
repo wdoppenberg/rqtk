@@ -6,6 +6,29 @@ All notable changes to the `rqtk` command line. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Workspaces.** `.rqtk/workspace.toml` lists a repository's requirement trees (`members`,
+  with globs such as `services/*`, and `exclude`). `rqtk lint`, `coverage` and `verify`
+  take `--workspace` to run on every member, print each member's result and the
+  workspace's own findings, and exit with the highest code; `--json` wraps each member's
+  usual document. `rqtk workspace init` writes the file listing every tree in the git
+  working tree; `rqtk workspace list` shows the members. New lint rules: RQ049 (two
+  members share an ID prefix), RQ050 (a path source to a tree that isn't a member), RQ051
+  (a member that isn't a tree). `rqtk init` inside a workspace says whether the members
+  include the new tree.
+- **Commands find the nearest tree.** Without `--repo-root`, rqtk uses the nearest
+  directory at or above the working directory that holds `.rqtk/config.toml`, so commands
+  work from anywhere inside a tree. The search stops at the top of the git working tree,
+  and outside git after 16 levels or at the home directory.
+
+### Changed
+- **A tree's `verifies` scan skips directories holding another tree.** Their tests verify
+  that tree; before, an outer tree reported them as unknown activities (RQ028).
+
+### Fixed
+- `rqtk init` in a subdirectory of a git repository no longer warns that it is not inside
+  one.
+
 ## [2.0.0-rc.2] — 2026-12-28
 
 ### Security

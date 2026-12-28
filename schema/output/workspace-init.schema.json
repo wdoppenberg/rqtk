@@ -1,0 +1,33 @@
+{
+  "$id": "https://rqtk.dev/schema/workspace-init/2.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`rqtk workspace init --json`.",
+  "properties": {
+    "members": {
+      "description": "The trees found, as written to `members`.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "path": {
+      "description": "The workspace file written (or that would be, with `--dry-run`).",
+      "type": "string"
+    },
+    "schema": {
+      "const": "rqtk/workspace-init/2",
+      "type": "string"
+    },
+    "written": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "path",
+    "members",
+    "written"
+  ],
+  "title": "InitReport",
+  "type": "object"
+}

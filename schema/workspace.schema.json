@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "`.rqtk/workspace.toml`: which trees of the repository form the workspace.",
+  "properties": {
+    "exclude": {
+      "default": [],
+      "description": "Globs of directories to leave out of `members`, such as test fixture trees.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "members": {
+      "default": [],
+      "description": "Member trees: directories holding `.rqtk/config.toml`, relative to the workspace's top\ndirectory (`\".\"` is the top directory itself). An entry may be a glob over path\ncomponents (`services/*`); a glob keeps only the directories that are trees, while a\nplain path that is not a tree is reported (RQ051).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema_version": {
+      "format": "uint32",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schema_version"
+  ],
+  "title": "WorkspaceConfig",
+  "type": "object"
+}
