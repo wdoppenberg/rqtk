@@ -6,6 +6,8 @@ All notable changes to the `rqtk` command line. The format follows
 
 ## [Unreleased]
 
+## [2.0.0-rc.2] — 2026-12-28
+
 ### Security
 - **gix 0.90**, which fixes GHSA-q54r-jf2p-rfr2: an untrusted `.git/config` could turn off
   gix's checks that keep checkouts from writing into `.git`. rqtk reads provider
