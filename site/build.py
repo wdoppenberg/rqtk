@@ -147,7 +147,8 @@ def file_formats_page(rqtk):
            "errors. Dates may be native TOML dates (`2026-03-14`) or strings. ",
            "`rqtk schema <kind>` prints the JSON Schema of each.\n\n"]
     for kind, heading in [("requirement", "Requirement"), ("need", "Need"),
-                          ("stakeholder", "Stakeholder"), ("evidence", "Evidence (`.rqtk/evidence.toml`)")]:
+                          ("stakeholder", "Stakeholder"), ("evidence", "Evidence (`.rqtk/evidence.toml`)"),
+                          ("workspace", "Workspace (`.rqtk/workspace.toml`)")]:
         out.append(schema_section(rqtk, kind, heading) + "\n")
     return "".join(out)
 

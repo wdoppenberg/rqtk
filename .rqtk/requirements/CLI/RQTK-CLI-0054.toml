@@ -1,0 +1,25 @@
+id = "RQTK-CLI-0054"
+title = "init inside a workspace"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk init inside a workspace shall report whether the workspace's members include the new tree, and the `members` entry to add when they do not."
+rationale = "A new service's tree silently missing from the workspace would never be checked in CI."
+
+[trace]
+parents = ["RQTK-SYS-0009"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "init in a directory the members cover says so; in one they do not, it prints the entry to add."
+
+[[verification.activities]]
+id = "VA-CLI-0054-01"
+name = "init reports workspace membership"
+
+[allocation]
+components = ["rqtk"]

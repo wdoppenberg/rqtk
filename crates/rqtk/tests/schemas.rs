@@ -122,8 +122,45 @@ fn every_json_document_validates_against_its_schema() {
     )
     .unwrap();
 
+    // A workspace with one member, for the `--workspace` documents.
+    let ws = dir.path().join("ws");
+    fs::create_dir_all(ws.join("a")).unwrap();
+    git(&ws, &["init", "-q"]);
+    rqtk(&ws.join("a")).arg("init").assert().success();
+
     let s = |v: &str| v.to_owned();
     let runs: Vec<(&str, PathBuf, Vec<String>)> = vec![
+        (
+            "workspace-init",
+            ws.clone(),
+            vec![s("workspace"), s("init")],
+        ),
+        (
+            "workspace-list",
+            ws.clone(),
+            vec![s("workspace"), s("list")],
+        ),
+        (
+            "workspace-lint",
+            ws.clone(),
+            vec![s("lint"), s("--workspace")],
+        ),
+        (
+            "workspace-coverage",
+            ws.clone(),
+            vec![s("coverage"), s("--workspace")],
+        ),
+        (
+            "workspace-verify",
+            ws.clone(),
+            vec![
+                s("verify"),
+                s("--workspace"),
+                s("--dry-run"),
+                s("--results"),
+                junit.display().to_string(),
+            ],
+        ),
         ("lint", root.clone(), vec![s("lint")]),
         ("coverage", root.clone(), vec![s("coverage")]),
         (

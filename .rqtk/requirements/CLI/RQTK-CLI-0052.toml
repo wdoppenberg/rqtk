@@ -1,0 +1,25 @@
+id = "RQTK-CLI-0052"
+title = "List workspace members"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk workspace list shall list each member's path, project name and ID prefix."
+rationale = "Scripts and agents loop over a workspace's trees; the list is the workspace file resolved."
+
+[trace]
+parents = ["RQTK-SYS-0009"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "The members, with their project names and prefixes, are listed in text and JSON."
+
+[[verification.activities]]
+id = "VA-CLI-0052-01"
+name = "workspace list"
+
+[allocation]
+components = ["rqtk"]

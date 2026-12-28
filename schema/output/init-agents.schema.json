@@ -27,6 +27,29 @@
         }
       ]
     },
+    "Membership": {
+      "description": "Whether a workspace's members include the tree being created in `root`, for `rqtk init`.",
+      "properties": {
+        "entry": {
+          "description": "The new tree's path relative to the workspace: the `members` entry to add.",
+          "type": "string"
+        },
+        "file": {
+          "description": "The workspace file.",
+          "type": "string"
+        },
+        "member": {
+          "description": "Whether `members` includes the new tree.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "file",
+        "member",
+        "entry"
+      ],
+      "type": "object"
+    },
     "Report": {
       "properties": {
         "created": {
@@ -58,6 +81,17 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "workspace": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Membership"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The workspace the new tree is inside, and whether its members include the tree."
         }
       },
       "required": [

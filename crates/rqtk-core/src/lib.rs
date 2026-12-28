@@ -25,6 +25,7 @@ pub mod validation;
 pub mod vendor;
 #[cfg(feature = "verification-lookup")]
 pub mod verification;
+pub mod workspace;
 
 pub use diagnostic::{Diagnostic, Location, Severity};
 pub use error::RqtkError;

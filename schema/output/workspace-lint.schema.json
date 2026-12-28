@@ -1,0 +1,310 @@
+{
+  "$defs": {
+    "Diagnostic": {
+      "description": "A single finding from loading or linting a requirement set.",
+      "properties": {
+        "code": {
+          "description": "Stable rule code, e.g. `RQ007`. See [`crate::rules::RULES`].",
+          "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Location"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The item the finding is about, if any."
+        }
+      },
+      "required": [
+        "severity",
+        "code",
+        "message",
+        "subject",
+        "location"
+      ],
+      "type": "object"
+    },
+    "EntityRef": {
+      "description": "A reference to any tracked item.",
+      "oneOf": [
+        {
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/RequirementId"
+            },
+            "kind": {
+              "const": "requirement",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/NeedId"
+            },
+            "kind": {
+              "const": "need",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "type": "object"
+        },
+        {
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/StakeholderId"
+            },
+            "kind": {
+              "const": "stakeholder",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "Findings": {
+      "description": "Findings about the workspace itself (RQ049, RQ050, RQ051), against its file.",
+      "properties": {
+        "diagnostics": {
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "type": "array"
+        },
+        "errors": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "warnings": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "errors",
+        "warnings",
+        "diagnostics"
+      ],
+      "type": "object"
+    },
+    "LintDoc": {
+      "description": "Lint findings (`rqtk lint`).",
+      "properties": {
+        "checked": {
+          "description": "Requirements, needs and stakeholders checked.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "diagnostics": {
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "type": "array"
+        },
+        "errors": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "schema": {
+          "type": "string"
+        },
+        "warnings": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schema",
+        "errors",
+        "warnings",
+        "checked",
+        "diagnostics"
+      ],
+      "type": "object"
+    },
+    "Location": {
+      "description": "A position in a source file. `line` and `column` are 1-based.",
+      "properties": {
+        "column": {
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "line": {
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "line",
+        "column"
+      ],
+      "type": "object"
+    },
+    "MemberError": {
+      "properties": {
+        "kind": {
+          "description": "`usage` (exit code 2) or `error` (exit code 3).",
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "message"
+      ],
+      "type": "object"
+    },
+    "MemberResult": {
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MemberError"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why the command failed for this member."
+        },
+        "exit_code": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "description": "The member's directory, relative to the workspace's top directory.",
+          "type": "string"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LintDoc"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The document the command prints for this member on its own; absent when it failed."
+        }
+      },
+      "required": [
+        "path",
+        "exit_code"
+      ],
+      "type": "object"
+    },
+    "NeedId": {
+      "description": "Identifier of a stakeholder need, e.g. `NEED-0001`.",
+      "type": "string"
+    },
+    "RequirementId": {
+      "description": "Identifier of a requirement, e.g. `FOBC-SYS-0001`.",
+      "type": "string"
+    },
+    "Severity": {
+      "enum": [
+        "error",
+        "warning"
+      ],
+      "type": "string"
+    },
+    "StakeholderId": {
+      "description": "Identifier of a stakeholder, e.g. `STK-001`.",
+      "type": "string"
+    }
+  },
+  "$id": "https://rqtk.dev/schema/workspace-lint/2.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`rqtk <command> --workspace --json`: each member's usual document, then the workspace's\nown findings.",
+  "properties": {
+    "exit_code": {
+      "description": "The command's exit code: the highest of the members' and, for lint, 1 when the\nworkspace has errors of its own.",
+      "format": "uint8",
+      "maximum": 255,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "members": {
+      "items": {
+        "$ref": "#/$defs/MemberResult"
+      },
+      "type": "array"
+    },
+    "root": {
+      "description": "The workspace's top directory.",
+      "type": "string"
+    },
+    "schema": {
+      "const": "rqtk/workspace-lint/2",
+      "type": "string"
+    },
+    "workspace": {
+      "$ref": "#/$defs/Findings"
+    }
+  },
+  "required": [
+    "schema",
+    "root",
+    "exit_code",
+    "members",
+    "workspace"
+  ],
+  "title": "Report",
+  "type": "object"
+}

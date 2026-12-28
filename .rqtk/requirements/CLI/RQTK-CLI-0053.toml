@@ -1,0 +1,25 @@
+id = "RQTK-CLI-0053"
+title = "Create a workspace file"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk workspace init shall write `.rqtk/workspace.toml` listing, by path, every tree in the git working tree, and refuse when the file already exists."
+rationale = "The explicit list shows what was found, so fixtures can be removed or entries replaced by a glob before it is committed."
+
+[trace]
+parents = ["RQTK-SYS-0009"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "The written file lists every tree found and a second run refuses."
+
+[[verification.activities]]
+id = "VA-CLI-0053-01"
+name = "workspace init"
+
+[allocation]
+components = ["rqtk"]

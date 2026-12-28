@@ -13,6 +13,7 @@
 - [Verifying with tests](guides/verification.md)
 - [Baselines and change control](guides/change-control.md)
 - [Interfaces across repositories](guides/interfaces.md)
+- [Workspaces](guides/workspaces.md)
 - [Coding agents](guides/agents.md)
 - [Reading repositories from code](guides/client.md)
 - [Continuous integration](guides/ci.md)

@@ -37,7 +37,60 @@ pub(crate) struct Report<'a> {
 /// results matched no linked test at all, or with `--check` if the evidence file is out of
 /// date.
 pub fn run(ctx: &Ctx, args: VerifyArgs) -> Result<Exit, CliError> {
-    let (set, _) = RequirementSet::load_from_repo_root(&ctx.root)?.validate();
+    let verified = evaluate(&ctx.root, &args)?;
+    if ctx.json() {
+        output::document("verify", &verified.report())?;
+    } else {
+        print(&verified, &args);
+    }
+    Ok(verified.exit)
+}
+
+/// What `rqtk verify` found and did in one tree.
+pub(crate) struct Verified {
+    results: usize,
+    runs: BTreeMap<String, ActivityRun>,
+    changes: Vec<EvidenceChange>,
+    write: bool,
+    commit: Option<String>,
+    links: Vec<SourceLink>,
+    nothing_matched: bool,
+    pub(crate) exit: Exit,
+}
+
+impl Verified {
+    pub(crate) fn report(&self) -> Report<'_> {
+        Report {
+            test_results: self.results,
+            activities: &self.runs,
+            changes: &self.changes,
+            written: self.write,
+            up_to_date: self.changes.is_empty(),
+            commit: self.commit.as_deref(),
+            unattached_links: self.unattached(),
+            not_in_results: self.not_in_results(),
+        }
+    }
+
+    fn unattached(&self) -> Vec<&SourceLink> {
+        self.links
+            .iter()
+            .filter(|l| l.test_name.is_none())
+            .collect()
+    }
+
+    fn not_in_results(&self) -> Vec<&SourceLink> {
+        self.links
+            .iter()
+            .filter(|l| l.test_name.is_some() && !self.runs.contains_key(&l.activity))
+            .collect()
+    }
+}
+
+/// Match the results to the tree at `root`'s links and record the evidence (unless
+/// `--check` or `--dry-run`).
+pub(crate) fn evaluate(root: &std::path::Path, args: &VerifyArgs) -> Result<Verified, CliError> {
+    let (set, _) = RequirementSet::load_from_repo_root(root)?.validate();
     let links = scan::scan(set.repo_root(), &set.config().scan)?;
     let mut results = Vec::new();
     for path in &args.results {
@@ -56,36 +109,39 @@ pub fn run(ctx: &Ctx, args: VerifyArgs) -> Result<Exit, CliError> {
     let any_failed = runs.values().any(|r| r.outcome() == Some(Outcome::Failed));
     let any_ambiguous = runs.values().any(|r| !r.ambiguous.is_empty());
     let nothing_matched = !results.is_empty() && runs.is_empty();
-    let unattached: Vec<&SourceLink> = links.iter().filter(|l| l.test_name.is_none()).collect();
-    let not_in_results: Vec<&SourceLink> = links
-        .iter()
-        .filter(|l| l.test_name.is_some() && !runs.contains_key(&l.activity))
-        .collect();
     let exit = Exit::findings_if(
         any_failed || any_ambiguous || nothing_matched || (args.check && !changes.is_empty()),
     );
+    Ok(Verified {
+        results: results.len(),
+        runs,
+        changes,
+        write,
+        commit,
+        links,
+        nothing_matched,
+        exit,
+    })
+}
 
-    if ctx.json() {
-        output::document(
-            "verify",
-            &Report {
-                test_results: results.len(),
-                activities: &runs,
-                changes: &changes,
-                written: write,
-                up_to_date: changes.is_empty(),
-                commit: commit.as_deref(),
-                unattached_links: unattached,
-                not_in_results,
-            },
-        )?;
-        return Ok(exit);
-    }
-
+/// Print `verified` as text.
+pub(crate) fn print(verified: &Verified, args: &VerifyArgs) {
+    let Verified {
+        runs,
+        changes,
+        write,
+        commit,
+        nothing_matched,
+        ..
+    } = verified;
+    let (write, nothing_matched) = (*write, *nothing_matched);
+    let results_len = verified.results;
+    let unattached = verified.unattached();
+    let not_in_results = verified.not_in_results();
     let count = |o: Option<Outcome>| runs.values().filter(|r| r.outcome() == o).count();
     println!(
         "\n  {} test results  ·  {} activities matched  ·  {} passed  ·  {} failed",
-        style(results.len()).bold(),
+        style(results_len).bold(),
         style(runs.len()).bold(),
         style(count(Some(Outcome::Passed))).bold(),
         style(count(Some(Outcome::Failed))).bold(),
@@ -146,7 +202,7 @@ pub fn run(ctx: &Ctx, args: VerifyArgs) -> Result<Exit, CliError> {
     }
     if !changes.is_empty() {
         output::section("Evidence changes", "");
-        for change in &changes {
+        for change in changes {
             output::item(&describe(change));
         }
     }
@@ -155,7 +211,7 @@ pub fn run(ctx: &Ctx, args: VerifyArgs) -> Result<Exit, CliError> {
     if nothing_matched {
         output::failure(&format!(
             "none of the {} test results matched a linked test; check the results file and that `rqtk scan` finds the tests",
-            results.len()
+            results_len
         ));
     } else if changes.is_empty() && !write {
         output::success("Evidence is up to date", &[]);
@@ -179,7 +235,6 @@ pub fn run(ctx: &Ctx, args: VerifyArgs) -> Result<Exit, CliError> {
     } else {
         output::success("Dry run: evidence not written", &[]);
     }
-    Ok(exit)
 }
 
 fn describe(change: &EvidenceChange) -> String {

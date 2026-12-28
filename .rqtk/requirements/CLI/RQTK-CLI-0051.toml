@@ -1,0 +1,25 @@
+id = "RQTK-CLI-0051"
+title = "Checks between workspace members"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk lint --workspace shall report two members with the same ID prefix as RQ049 and a path source naming a tree that is not a member as RQ050."
+rationale = "Two trees with one prefix produce the same IDs, so references between them are ambiguous; a consumed tree outside the workspace is never checked by it."
+
+[trace]
+parents = ["RQTK-SYS-0009"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "A shared prefix is an error and a path source to a non-member a warning, both reported against .rqtk/workspace.toml."
+
+[[verification.activities]]
+id = "VA-CLI-0051-01"
+name = "Clashing prefixes and non-member sources"
+
+[allocation]
+components = ["rqtk"]

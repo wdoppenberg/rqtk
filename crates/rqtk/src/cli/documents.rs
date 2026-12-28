@@ -126,6 +126,33 @@ fn command_documents() -> Vec<(&'static str, &'static str, Value)> {
             document_schema::<init::WithSkills<'static>>("init-agents"),
         ),
         (
+            "workspace-lint",
+            "rqtk lint --workspace --json",
+            document_schema::<workspace::Report<rqtk_client::views::LintDoc>>("workspace-lint"),
+        ),
+        (
+            "workspace-coverage",
+            "rqtk coverage --workspace --json",
+            document_schema::<workspace::Report<rqtk_client::views::CoverageDoc>>(
+                "workspace-coverage",
+            ),
+        ),
+        (
+            "workspace-verify",
+            "rqtk verify --workspace --json",
+            document_schema::<workspace::Report<workspace::Owned>>("workspace-verify"),
+        ),
+        (
+            "workspace-list",
+            "rqtk workspace list --json",
+            document_schema::<workspace::ListReport>("workspace-list"),
+        ),
+        (
+            "workspace-init",
+            "rqtk workspace init --json",
+            document_schema::<workspace::InitReport>("workspace-init"),
+        ),
+        (
             "install-hook",
             "rqtk install-hook --json",
             document_schema::<install_hook::Report<'static>>("install-hook"),

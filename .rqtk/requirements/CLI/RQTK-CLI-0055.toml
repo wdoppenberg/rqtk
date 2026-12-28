@@ -1,0 +1,25 @@
+id = "RQTK-CLI-0055"
+title = "Workspace top is not a tree"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "A command that needs a tree, run in a workspace's top directory that holds no tree, shall exit 2 naming `--workspace` and the workspace's members."
+rationale = "Without a tree at the top, the nearest-tree search stops at the workspace; saying what to do instead beats a missing-file error."
+
+[trace]
+parents = ["RQTK-SYS-0009"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "lint in such a directory exits 2 and its message names --workspace and the members."
+
+[[verification.activities]]
+id = "VA-CLI-0055-01"
+name = "Plain command at the workspace top"
+
+[allocation]
+components = ["rqtk"]
