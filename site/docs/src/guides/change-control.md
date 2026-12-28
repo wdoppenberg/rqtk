@@ -13,6 +13,8 @@ rqtk baseline 1.0.0
 
 It writes `approval.baselined_at` and `approval.baselined_by` into every requirement (leaving the rest of each file untouched), commits that, and tags the commit.
 
+A requirement tree in a subdirectory of its git repository, one of [several trees](interfaces.md#trees-in-the-same-repository), tags `rqtk/<dir>/<version>` instead, such as `rqtk/services/billing/1.0.0`. Each tree can then baseline its own versions. Every command still takes the bare version: `rqtk diff 1.0.0 HEAD` in `services/billing` means `rqtk/services/billing/1.0.0`. `rqtk baseline --list` shows only the tree's own baselines.
+
 ## What changed
 
 ```bash

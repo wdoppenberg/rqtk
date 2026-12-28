@@ -30,7 +30,7 @@ pub fn run(ctx: &Ctx, out: Option<PathBuf>) -> Result<Exit, CliError> {
         .ok()
         .and_then(|b| b.into_iter().last())
         .and_then(|b| {
-            let tag = format!("rqtk/{}", b.name);
+            let tag = git.baseline_tag(&b.name);
             Some(rqtk_report::BaselineInfo {
                 changed_since: requirement_changes(&tag)?,
                 date: b.timestamp.map(|t| t.date_naive()),

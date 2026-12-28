@@ -4,7 +4,7 @@ category = "CLI"
 type = "Functional"
 state = "Draft"
 priority = "High"
-statement = "rqtk baseline <version> shall record the baseline date and who made it in every requirement file, commit them, and tag that commit `rqtk/<version>`."
+statement = "rqtk baseline <version> shall record the baseline date and who made it in every requirement file, commit them, and tag that commit `rqtk/<version>`, or `rqtk/<dir>/<version>` for a requirement tree in directory `<dir>` of the git working tree."
 rationale = "Takes the baselines part of RQTK-SYS-0001's history half: a baseline is a git tag, so any git host keeps it and every other command can name it."
 
 [trace]
@@ -15,7 +15,7 @@ satisfies = ["NEED-0001"]
 method = "Test"
 level = "Integration"
 phase = "Development"
-success_criteria = "After a baseline every requirement file carries the date and author, the tag names the commit that stamped them, and a version that is not semver is refused."
+success_criteria = "After a baseline every requirement file carries the date and author, the tag names the commit that stamped them, trees in one repository baseline the same version under their own tags, and a version that is not semver is refused."
 
 [[verification.activities]]
 id = "VA-CLI-0043-01"

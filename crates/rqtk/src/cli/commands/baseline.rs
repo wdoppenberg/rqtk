@@ -22,7 +22,7 @@ pub fn run(ctx: &Ctx, version: String, dry_run: bool) -> Result<Exit, CliError> 
     let name: BaselineName = parsed.to_string().parse()?;
     let mut set = RequirementSet::load_from_repo_root(&ctx.root)?;
     let by = set.git().committer_name()?;
-    let tag = format!("rqtk/{name}");
+    let tag = set.git().baseline_tag(&name);
 
     let stamped = if dry_run {
         set.requirements()

@@ -204,7 +204,7 @@ levels = ["Mission-Critical"]
 [validation]
 require_rationale = true
 require_verification_method = true
-require_parent_for_levels = []
+require_parent_for_categories = []
 forbid_orphans = false
 forbid_circular_traces = true
 allow_tbd = false
@@ -753,7 +753,7 @@ fn new_created_file_passes_lint() {
         .success();
     // After creating the new requirement, lint should still report 0 errors.
     // (The new requirement will have no parent, triggering RQ012 and possibly RQ018,
-    //  but those are errors only if the require_parent_for_levels rule applies and
+    //  but those are errors only if the require_parent_for_categories rule applies and
     //  forbid_orphans is active — so we just check the process itself succeeds.)
     rqtk(&repo_root).arg("lint").output().unwrap(); // any exit code is acceptable; we just verify it doesn't panic
 }
@@ -1215,7 +1215,7 @@ levels = ["Mission-Critical"]
 [validation]
 require_rationale = true
 require_verification_method = true
-require_parent_for_levels = []
+require_parent_for_categories = []
 forbid_orphans = false
 forbid_circular_traces = false
 allow_tbd = false
@@ -1248,7 +1248,7 @@ phase = "Development"
 #[verifies("VA-CORE-002-02")]
 #[test]
 fn lint_rule_rq012_missing_parent_for_required_level() {
-    // SUB category with require_parent_for_levels = ["SUB"]
+    // SUB category with require_parent_for_categories = ["SUB"]
     let config = r#"schema_version = 1
 
 [project]
@@ -1291,7 +1291,7 @@ levels = ["Mission-Critical"]
 [validation]
 require_rationale = true
 require_verification_method = true
-require_parent_for_levels = ["SUB"]
+require_parent_for_categories = ["SUB"]
 forbid_orphans = false
 forbid_circular_traces = false
 allow_tbd = false
@@ -1522,7 +1522,7 @@ levels = ["Mission-Critical"]
 [validation]
 require_rationale = true
 require_verification_method = true
-require_parent_for_levels = []
+require_parent_for_categories = []
 forbid_orphans = true
 forbid_circular_traces = false
 allow_tbd = false
@@ -1665,8 +1665,8 @@ fn init_hook_installs_the_pre_commit_hook() {
 #[test]
 fn add_writes_trace_verification_and_activities_that_lint_clean() {
     let config = BASE_CONFIG.replace(
-        "require_parent_for_levels = []",
-        "require_parent_for_levels = [\"SUB\"]",
+        "require_parent_for_categories = []",
+        "require_parent_for_categories = [\"SUB\"]",
     );
     let (_dir, repo_root) = write_fixture(
         &config,
@@ -1817,7 +1817,7 @@ levels = ["Mission-Critical"]
 [validation]
 require_rationale = true
 require_verification_method = true
-require_parent_for_levels = []
+require_parent_for_categories = []
 forbid_orphans = false
 forbid_circular_traces = false
 allow_tbd = false
@@ -1883,7 +1883,7 @@ levels = ["Mission-Critical"]
 [validation]
 require_rationale = true
 require_verification_method = true
-require_parent_for_levels = []
+require_parent_for_categories = []
 forbid_orphans = false
 forbid_circular_traces = true
 allow_tbd = false
@@ -4080,4 +4080,23 @@ fn init_defines_user_and_system_layers() {
         0,
         "{report}"
     );
+}
+
+#[verifies("VA-CORE-0040-01")]
+#[test]
+fn the_old_require_parent_key_loads_but_fails_lint() {
+    assert!(BASE_CONFIG.contains("require_parent_for_categories"));
+    let old = BASE_CONFIG.replace("require_parent_for_categories", "require_parent_for_levels");
+    let (_dir, repo_root) = write_fixture(&old, &[]);
+    // Still loaded, so old revisions open; lint says to rename it.
+    rqtk(&repo_root)
+        .arg("lint")
+        .assert()
+        .code(1)
+        .stdout(predicate::str::contains("RQ048"))
+        .stdout(predicate::str::contains("require_parent_for_categories"));
+    rqtk(&repo_root)
+        .arg("coverage")
+        .assert()
+        .code(predicate::ne(3));
 }

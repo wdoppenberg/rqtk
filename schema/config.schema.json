@@ -407,7 +407,7 @@
         },
         "require_parent_for_categories": {
           "default": [],
-          "description": "Category keys whose requirements must have at least one parent (RQ012).\n`require_parent_for_levels` is accepted as an older name.",
+          "description": "Category keys whose requirements must have at least one parent (RQ012).\n`require_parent_for_levels`, its old name, is still read so that old revisions load,\nbut lint reports it (RQ048).",
           "items": {
             "type": "string"
           },

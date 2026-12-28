@@ -3,6 +3,17 @@
     "checked": 9,
     "diagnostics": [
       {
+        "code": "RQ048",
+        "location": {
+          "column": null,
+          "line": null,
+          "path": ".rqtk/config.toml"
+        },
+        "message": "`validation.require_parent_for_levels` was renamed to `validation.require_parent_for_categories`; rename the key",
+        "severity": "error",
+        "subject": null
+      },
+      {
         "code": "RQ038",
         "location": {
           "column": 1,
@@ -45,7 +56,7 @@
         }
       }
     ],
-    "errors": 1,
+    "errors": 2,
     "schema": "rqtk/lint/2",
     "warnings": 2
   }

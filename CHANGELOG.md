@@ -6,12 +6,25 @@ All notable changes to the `rqtk` command line. The format follows
 
 ## [Unreleased]
 
+## [2.0.0-rc.2] — 2026-12-28
+
 ### Security
 - **gix 0.90**, which fixes GHSA-q54r-jf2p-rfr2: an untrusted `.git/config` could turn off
   gix's checks that keep checkouts from writing into `.git`. rqtk reads provider
   repositories during `interfaces sync`, and repositories at a ref through the client.
 
 ### Changed
+- **A requirement tree in a subdirectory baselines as `rqtk/<dir>/<version>`.** Several
+  trees in one repository can now each baseline the same version: `services/billing` tags
+  `rqtk/services/billing/1.0.0`. A tree at the root of its repository keeps
+  `rqtk/<version>`. Commands still take the bare version and resolve it to the tree's own
+  tag, and `baseline --list` shows only the tree's baselines. A tree in a subdirectory that
+  baselined under `rqtk/<version>` before should re-tag those baselines:
+  `git tag rqtk/<dir>/<version> rqtk/<version>`.
+- **`validation.require_parent_for_levels` is a lint error (RQ048).** Rename it to
+  `validation.require_parent_for_categories`. rqtk still reads the old name, so older
+  revisions keep loading in `impact`, `diff` and the client, but `rqtk lint` fails until
+  the key is renamed. The published config schema never accepted it.
 - **An AsyncAPI spec entry with an `element` hashes only that element,** and what it
   references, in a canonical form, as OpenAPI entries do. The element must be a JSON pointer
   that resolves in an AsyncAPI 2 or 3 document named by one file (RQ035, RQ037). An entry
