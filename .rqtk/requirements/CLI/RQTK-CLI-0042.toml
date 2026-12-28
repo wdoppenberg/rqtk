@@ -1,0 +1,22 @@
+id = "RQTK-CLI-0042"
+title = "Skills installable with npx skills"
+category = "CLI"
+type = "Interface"
+state = "Draft"
+priority = "Medium"
+statement = "The rqtk repository shall hold, under `.agents/skills`, every skill the rqtk binary built from the same commit installs, with the same files and content."
+rationale = "`npx skills add wdoppenberg/rqtk` (vercel-labs/skills) installs the skills it finds in `.agents/skills` ahead of the plugin manifest, so a stale copy there would install outdated skills for users who don't run `rqtk skills install`."
+
+[trace]
+parents = ["RQTK-SYS-0003"]
+satisfies = ["NEED-0003"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "The committed .agents/skills and the bundled skills hold the same skill directories and identical files."
+
+[[verification.activities]]
+id = "VA-CLI-0042-01"
+name = "Committed skills match the bundled skills"

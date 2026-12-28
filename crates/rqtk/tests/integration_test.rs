@@ -3485,6 +3485,62 @@ fn documented_commands_and_flags_exist() {
     assert!(checked > 80, "only {checked} invocations found");
 }
 
+#[verifies("VA-CLI-0042-01")]
+#[test]
+fn committed_agent_skills_match_the_bundled_skills() {
+    // `npx skills add wdoppenberg/rqtk` installs from `.agents/skills`, so it must be what
+    // this commit's binary installs: run `rqtk skills install` after editing a skill.
+    use std::collections::BTreeMap;
+    fn files(dir: &Path) -> BTreeMap<String, Vec<u8>> {
+        let mut out = BTreeMap::new();
+        let mut stack = vec![dir.to_path_buf()];
+        while let Some(d) = stack.pop() {
+            for entry in fs::read_dir(&d).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    stack.push(path);
+                } else if path.file_name().unwrap() != ".rqtk-skills.json" {
+                    let rel = path
+                        .strip_prefix(dir)
+                        .unwrap()
+                        .to_string_lossy()
+                        .replace('\\', "/");
+                    out.insert(rel, fs::read(&path).unwrap());
+                }
+            }
+        }
+        out
+    }
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let committed = files(&root.join(".agents/skills"));
+    let bundled = files(&skills_dir());
+    let names = |m: &BTreeMap<String, Vec<u8>>| m.keys().cloned().collect::<Vec<_>>();
+    assert_eq!(
+        names(&committed),
+        names(&bundled),
+        "run `rqtk skills install` to refresh .agents/skills"
+    );
+    for (rel, content) in &bundled {
+        assert!(
+            committed[rel] == *content,
+            "{rel} differs from the bundled skill; run `rqtk skills install`"
+        );
+        if let Some(skill) = rel.strip_suffix("/SKILL.md") {
+            let text = String::from_utf8_lossy(content);
+            assert!(
+                text.lines().any(|l| l == format!("name: {skill}")),
+                "{rel}: `name` must be the directory name"
+            );
+            assert!(
+                skill
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'),
+                "{skill}: skill names are lowercase with hyphens"
+            );
+        }
+    }
+}
+
 #[verifies("VA-CLI-005-01")]
 #[test]
 fn plugin_manifest_lists_every_bundled_skill() {

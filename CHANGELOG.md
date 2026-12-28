@@ -21,6 +21,10 @@ All notable changes to the `rqtk` command line. The format follows
   `title`. A script that reads the CSV as requirements should filter on `kind`.
 
 ### Added
+- **The skills install with `npx skills add wdoppenberg/rqtk@<tag>`**
+  ([vercel-labs/skills](https://github.com/vercel-labs/skills)), without the rqtk binary. The
+  repository's `.agents/skills/` is what that tool installs, and a test keeps it identical to
+  the skills compiled into rqtk.
 - **Several requirement trees in one repository: path sources.** `rqtk interfaces add
   <alias> --path <dir>` declares another tree of the same git repository, by the directory
   holding its `.rqtk/`, as `[interfaces.<alias>] path = "…"`. Its interface requirements are
