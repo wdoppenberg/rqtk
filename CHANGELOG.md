@@ -13,6 +13,11 @@ All notable changes to the `rqtk` command line. The format follows
   requirement's needs) and `stakeholders` (a need's stakeholders). A stakeholder's name is its
   `title`. A script that reads the CSV as requirements should filter on `kind`.
 
+### Added
+- **`@rqtk/client` on npm.** `npm install @rqtk/client` installs the main package and the
+  prebuilt addon for the platform, one of six platform packages. Releases are published with
+  provenance; prereleases go to the `next` dist-tag.
+
 ## [2.0.0-rc.1] — 2026-11-11
 
 ### Changed
@@ -110,7 +115,7 @@ All notable changes to the `rqtk` command line. The format follows
   `openRemote` and `reload` return Promises and load off the event loop; queries return the
   client's JSON, typed by interfaces generated from the published schemas. Errors are
   `RqtkError` with the same `code`. It is built for Linux x64 and arm64 (glibc 2.28 or
-  later, and musl), macOS arm64 and Windows x64; it is not on npm yet.
+  later, and musl), macOS arm64 and Windows x64.
 - **One conformance suite for the three clients.** `conformance/` holds a fixture repository,
   the calls to make and the results to expect, covering every view, filter field and error
   code. Rust, Python and TypeScript (on Node, Bun and Deno) must all return them exactly.

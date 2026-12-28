@@ -2,8 +2,9 @@ name: npm
 
 # Builds `@rqtk/client` (crates/rqtk-node) prebuilt: one package per platform holding the
 # addon, and the main package, which depends on them optionally so npm installs only the one
-# that matches. Each platform's packages are installed and opened on that platform. Publishing
-# them to npm is not set up yet.
+# that matches. Each platform's packages are installed and opened on that platform, and on a
+# version tag all seven are published to npm: the platform packages first, so the main
+# package's optional dependencies exist when it lands.
 #
 # Linux addons are built in containers on runners of the same architecture: manylinux_2_28
 # for glibc (so they load on glibc 2.28 and later, like the Python wheels) and Alpine for musl.
@@ -173,3 +174,34 @@ jobs:
           npm install --no-audit --no-fund ./*.tgz
           node smoke-client.mjs ../crates/rqtk/tests/fixtures/firesat-obc
 
+
+  # On a version tag: publish what the smoke jobs installed. npm trusted publishing (OIDC, with
+  # provenance) needs each package to exist first, so the first release of a package uses the
+  # NPM_TOKEN secret; once trusted publishing is configured on npmjs.com for all seven
+  # packages (workflow publish-npm.yml, environment npm), the secret can be removed.
+  publish:
+    needs: smoke
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-packages
+          path: dist
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          # A prerelease (2.0.0-rc.1) goes to the `next` dist-tag, so `latest` stays stable.
+          case "$GITHUB_REF_NAME" in *-*) tag=next ;; *) tag=latest ;; esac
+          for pkg in dist/rqtk-client-[a-z]*.tgz dist/rqtk-client-[0-9]*.tgz; do
+            npm publish "$pkg" --access public --provenance --tag "$tag"
+          done

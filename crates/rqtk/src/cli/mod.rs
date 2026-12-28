@@ -192,10 +192,11 @@ enum Command {
         #[arg(long)]
         list: bool,
     },
-    /// Export requirements to a file in the given format.
+    /// Export stakeholders, needs and requirements to a file in the given format.
     Export {
         #[arg(long)]
         format: ExportFormat,
+        /// Write to this file [default: requirements-export.<format> in the repository root].
         #[arg(long)]
         output: Option<PathBuf>,
     },
