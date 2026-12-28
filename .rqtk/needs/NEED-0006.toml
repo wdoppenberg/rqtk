@@ -1,6 +1,6 @@
 id = "NEED-0006"
 title = "Know when a consumed interface changes"
-state = "Draft"
+state = "Approved"
 stakeholders = [
     "STK-001",
     "STK-003",

@@ -1,6 +1,6 @@
 id = "NEED-0005"
 title = "Consume interfaces from other repositories"
-state = "Draft"
+state = "Approved"
 stakeholders = [
     "STK-001",
     "STK-003",
