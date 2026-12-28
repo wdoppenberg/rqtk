@@ -26,9 +26,10 @@ Exit codes:
 #[derive(Debug, Parser)]
 #[command(name = "rqtk", version, about = "Requirements Toolkit", after_help = AFTER_HELP)]
 struct Cli {
-    /// Repository root (the directory containing `.rqtk/`).
-    #[arg(long, global = true, default_value = ".")]
-    repo_root: PathBuf,
+    /// Repository root (the directory containing `.rqtk/`) [default: the nearest one at or
+    /// above the working directory, within the git working tree].
+    #[arg(long, global = true)]
+    repo_root: Option<PathBuf>,
     /// Print one JSON document to stdout instead of text. Errors go to stderr as JSON.
     #[arg(long, global = true)]
     json: bool,
@@ -418,7 +419,7 @@ where
         }
     };
     let ctx = Ctx {
-        root: cli.repo_root.clone(),
+        root: root_for(&cli),
         format: if cli.json { Format::Json } else { Format::Text },
     };
     quiet_broken_pipes();
@@ -435,6 +436,25 @@ where
         Err(payload) if is_broken_pipe(payload.as_ref()) => 0,
         Err(payload) => std::panic::resume_unwind(payload),
     }
+}
+
+/// The directory the command works in: `--repo-root`; else for commands that create a tree
+/// or need none, the working directory; else the nearest tree at or above it.
+fn root_for(cli: &Cli) -> PathBuf {
+    if let Some(root) = &cli.repo_root {
+        return root.clone();
+    }
+    let here = PathBuf::from(".");
+    if matches!(
+        cli.command,
+        Command::Init { .. }
+            | Command::Skills(_)
+            | Command::Schema { .. }
+            | Command::Explain { .. }
+    ) {
+        return here;
+    }
+    rqtk_core::discover::find_tree(&here).unwrap_or(here)
 }
 
 /// Whether a panic came from printing to a closed pipe.

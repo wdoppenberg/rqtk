@@ -75,7 +75,10 @@ pub fn execute(ctx: &Ctx, args: &InitArgs<'_>) -> Result<Report, CliError> {
         ));
     }
     let mut warnings = Vec::new();
-    let in_git = root.ancestors().any(|dir| dir.join(".git").exists());
+    let in_git = std::path::absolute(root)
+        .unwrap_or_else(|_| root.clone())
+        .ancestors()
+        .any(|dir| dir.join(".git").exists());
     if !in_git {
         warnings.push(
             "not inside a git repository: `impact`, `diff`, `log` and `baseline` need git history, and `verify` can't record a commit"

@@ -2322,6 +2322,34 @@ NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77
 RQTK-SYS-0001 = "v1:daee0d65510a8b16e2cc789c50deb32d872e4b6552dec83a6a6f0d6002979380"
 
 [[activity]]
+id = "VA-CORE-0041-01"
+requirement = "RQTK-CORE-0041"
+requirement_hash = "v1:789aa10a4a842556263c1da29cd11fbc467e025151e2a477701ae5ffebe129a8"
+outcome = "passed"
+tests = ["crates/rqtk/tests/discovery.rs::a_tree_does_not_scan_the_trees_inside_it"]
+commit = "8d94c2bedb6d9450831a305923cae047098febc2"
+tests_hash = "95d532aca2ca7b1d"
+
+[activity.upstream]
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+NEED-0009 = "v1:589c3dab7d9a8cfa9a0d070b1a2ec8d96dee487560dd2d44d12c2fbd1deb1c31"
+RQTK-SYS-0008 = "v1:648a883970ae44edccc8890707ff90e6000c8a1e49b6543c7a2ade74c849ead7"
+
+[[activity]]
+id = "VA-CORE-0042-01"
+requirement = "RQTK-CORE-0042"
+requirement_hash = "v1:9de1d918d39a14eaffa5a9a51d34dc4ed0844a085cdc7f645a46849d484fe939"
+outcome = "passed"
+tests = ["crates/rqtk/tests/discovery.rs::commands_find_the_nearest_tree_within_the_repository"]
+commit = "8d94c2bedb6d9450831a305923cae047098febc2"
+tests_hash = "fcd83689889996fb"
+
+[activity.upstream]
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+NEED-0009 = "v1:589c3dab7d9a8cfa9a0d070b1a2ec8d96dee487560dd2d44d12c2fbd1deb1c31"
+RQTK-SYS-0008 = "v1:648a883970ae44edccc8890707ff90e6000c8a1e49b6543c7a2ade74c849ead7"
+
+[[activity]]
 id = "VA-CORE-005-01"
 requirement = "RQTK-CORE-0005"
 requirement_hash = "v1:a958cf1eae83cbebbbb9666ed0a5c2c2a493b56a2ba5bb29937aa1c96dca6326"
