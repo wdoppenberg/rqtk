@@ -271,6 +271,7 @@ phase = "Development"
 
 // ── trace ─────────────────────────────────────────────────────────────────────
 
+#[verifies("VA-CLI-0047-01")]
 #[verifies("VA-SYS-004-01")]
 #[test]
 fn trace_upward_path_reaches_system_root() {
@@ -285,6 +286,7 @@ fn trace_upward_path_reaches_system_root() {
         .stdout(predicate::str::contains("FOBC-SYS-0001"));
 }
 
+#[verifies("VA-CLI-0047-01")]
 #[verifies("VA-SYS-004-01")]
 #[test]
 fn trace_downward_path_from_root_includes_children() {
@@ -300,6 +302,7 @@ fn trace_downward_path_from_root_includes_children() {
         .stdout(predicate::str::contains("FOBC-HW-0001"));
 }
 
+#[verifies("VA-CLI-0047-01")]
 #[verifies("VA-SYS-004-01")]
 #[test]
 fn trace_deep_chain_upward_crosses_multiple_levels() {
@@ -314,6 +317,7 @@ fn trace_deep_chain_upward_crosses_multiple_levels() {
         .stdout(predicate::str::contains("FOBC-SYS-0001"));
 }
 
+#[verifies("VA-CLI-0047-01")]
 #[verifies("VA-SYS-004-01")]
 #[test]
 fn trace_leaf_has_empty_downward_section() {
@@ -333,6 +337,7 @@ fn trace_leaf_has_empty_downward_section() {
     assert!(!downward_section.contains("FOBC-SW-0001"), "{text}");
 }
 
+#[verifies("VA-CLI-0047-01")]
 #[verifies("VA-SYS-004-01")]
 #[test]
 fn trace_unknown_id_exits_nonzero() {
@@ -346,6 +351,7 @@ fn trace_unknown_id_exits_nonzero() {
 
 // ── coverage ──────────────────────────────────────────────────────────────────
 
+#[verifies("VA-CLI-0048-01")]
 #[verifies("VA-SYS-004-02")]
 #[test]
 fn coverage_exits_nonzero_when_gaps_present_and_strict() {
@@ -357,6 +363,7 @@ fn coverage_exits_nonzero_when_gaps_present_and_strict() {
         .failure();
 }
 
+#[verifies("VA-CLI-0048-01")]
 #[verifies("VA-SYS-004-02")]
 #[test]
 fn coverage_lists_requirement_missing_activities() {
@@ -368,6 +375,7 @@ fn coverage_lists_requirement_missing_activities() {
         .stdout(predicate::str::contains("FOBC-SW-0003"));
 }
 
+#[verifies("VA-CLI-0048-01")]
 #[verifies("VA-SYS-004-02")]
 #[test]
 fn coverage_lists_requirement_missing_success_criteria() {
@@ -379,6 +387,7 @@ fn coverage_lists_requirement_missing_success_criteria() {
         .stdout(predicate::str::contains("FOBC-ICD-0001"));
 }
 
+#[verifies("VA-CLI-0048-01")]
 #[verifies("VA-SYS-004-02")]
 #[test]
 fn coverage_does_not_flag_fully_covered_requirements() {
@@ -587,6 +596,7 @@ fn export_unsupported_format_exits_nonzero() {
 
 // ── diff ──────────────────────────────────────────────────────────────────────
 
+#[verifies("VA-CLI-0044-01")]
 #[verifies("VA-SYS-001-04")]
 #[test]
 fn diff_fails_when_baseline_tag_does_not_exist() {
@@ -599,6 +609,50 @@ fn diff_fails_when_baseline_tag_does_not_exist() {
         .failure();
 }
 
+/// Every `.toml` file below `dir`.
+fn walkdir_toml(dir: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        for entry in std::fs::read_dir(&d).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                stack.push(path);
+            } else if path.extension().is_some_and(|e| e == "toml") {
+                out.push(path);
+            }
+        }
+    }
+    out
+}
+
+#[verifies("VA-CLI-0045-01")]
+#[test]
+fn log_lists_the_commits_that_changed_one_item_newest_first() {
+    let (_dir, repo_root) = copy_fixture_to_temp("firesat-obc");
+    git_set_identity(&repo_root);
+    git_commit_all(&repo_root, "initial");
+    let append = |rel: &str, line: &str| {
+        let path = repo_root.join(rel);
+        let text = std::fs::read_to_string(&path).unwrap();
+        std::fs::write(&path, format!("{text}\n# {line}\n")).unwrap();
+    };
+    append(".rqtk/requirements/SW/FOBC-SW-0001.toml", "reworded");
+    git_commit_all(&repo_root, "reword FOBC-SW-0001");
+    append(".rqtk/requirements/SW/FOBC-SW-0002.toml", "other");
+    git_commit_all(&repo_root, "touch FOBC-SW-0002");
+
+    let (_, log) = json_stdout(&repo_root, &["log", "FOBC-SW-0001"]);
+    let messages: Vec<&str> = log["commits"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["message"].as_str().unwrap().trim())
+        .collect();
+    assert_eq!(messages, ["reword FOBC-SW-0001", "initial"], "{log}");
+}
+
+#[verifies("VA-CLI-0044-01")]
 #[verifies("VA-SYS-001-04")]
 #[test]
 fn diff_detects_added_requirement_between_baselines() {
@@ -706,6 +760,7 @@ fn new_created_file_passes_lint() {
 
 // ── baseline ──────────────────────────────────────────────────────────────────
 
+#[verifies("VA-CLI-0043-01")]
 #[verifies("VA-SYS-001-03")]
 #[test]
 fn baseline_creates_git_tag() {
@@ -726,10 +781,36 @@ fn baseline_creates_git_tag() {
         git_tag_exists(&repo_root, "rqtk/2.0.0"),
         "git tag rqtk/2.0.0 was not created"
     );
+    // The tag names the commit that stamped every requirement file.
+    let git_out = |args: &[&str]| {
+        let out = std::process::Command::new("git")
+            .args(args)
+            .current_dir(&repo_root)
+            .output()
+            .unwrap();
+        String::from_utf8(out.stdout).unwrap().trim().to_owned()
+    };
+    assert_eq!(
+        git_out(&["rev-parse", "rqtk/2.0.0^{commit}"]),
+        git_out(&["rev-parse", "HEAD"])
+    );
+    assert_eq!(
+        git_out(&["log", "-1", "--format=%s"]),
+        "baseline: stamp requirements at 2.0.0"
+    );
+    for file in walkdir_toml(&repo_root.join(".rqtk/requirements")) {
+        let text = std::fs::read_to_string(&file).unwrap();
+        assert!(
+            text.contains("baselined_at") && text.contains("baselined_by"),
+            "{} was not stamped",
+            file.display()
+        );
+    }
 
     drop(dir);
 }
 
+#[verifies("VA-CLI-0043-01")]
 #[verifies("VA-SYS-001-03")]
 #[test]
 fn baseline_rejects_invalid_semver() {
@@ -2053,6 +2134,7 @@ fn lint_rule_rq101_duplicate_id_across_files() {
     assert!(out.contains("RQ101"), "{out}");
 }
 
+#[verifies("VA-CORE-0038-01")]
 #[verifies("VA-CORE-002-02")]
 #[test]
 fn lint_rule_rq102_file_name_must_match_id() {
@@ -2366,6 +2448,7 @@ fn scan_reads_module_flavoured_javascript_and_typescript_by_default() {
     }
 }
 
+#[verifies("VA-CORE-0039-01")]
 #[verifies("VA-SYS-002-01")]
 #[test]
 fn verify_then_edit_makes_requirement_suspect_until_reverified() {
@@ -2463,6 +2546,7 @@ fn verify_then_edit_makes_requirement_suspect_until_reverified() {
         .success();
 }
 
+#[verifies("VA-CLI-0049-01")]
 #[verifies("VA-SYS-005-01")]
 #[test]
 fn review_settles_unchanged_tests_but_not_an_unrun_change() {
@@ -2510,6 +2594,7 @@ fn review_settles_unchanged_tests_but_not_an_unrun_change() {
     assert!(evidence.contains("note = \"wording only\""), "{evidence}");
 }
 
+#[verifies("VA-CLI-0049-01")]
 #[verifies("VA-SYS-005-01")]
 #[test]
 fn changed_parent_leaves_children_suspect_until_reviewed() {
@@ -2575,6 +2660,8 @@ fn changed_parent_leaves_children_suspect_until_reviewed() {
         .stdout(predicate::str::contains("TEST-SUB-0001").not());
 }
 
+#[verifies("VA-CLI-0046-01")]
+#[verifies("VA-CORE-0039-01")]
 #[verifies("VA-SYS-002-02")]
 #[test]
 fn verify_records_failures_and_exits_nonzero() {
@@ -2594,6 +2681,7 @@ fn verify_records_failures_and_exits_nonzero() {
         .stdout(predicate::str::contains("VA-1 failed"));
 }
 
+#[verifies("VA-CLI-0048-01")]
 #[verifies("VA-SYS-004-02")]
 #[test]
 fn coverage_strict_requires_every_requirement_verified_unless_allowed() {
@@ -2669,6 +2757,7 @@ fn verify_refuses_to_guess_between_same_named_tests() {
     assert!(!repo_root.join(".rqtk/evidence.toml").exists());
 }
 
+#[verifies("VA-CLI-0046-01")]
 #[verifies("VA-SYS-002-03")]
 #[test]
 fn verify_partial_run_keeps_other_evidence() {
@@ -2698,6 +2787,7 @@ fn verify_partial_run_keeps_other_evidence() {
         .stdout(predicate::str::contains("Verified 1"));
 }
 
+#[verifies("VA-CLI-0046-01")]
 #[verifies("VA-SYS-002-03")]
 #[test]
 fn verify_leaves_evidence_alone_when_a_linked_test_was_skipped() {

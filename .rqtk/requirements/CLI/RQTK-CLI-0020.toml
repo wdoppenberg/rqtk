@@ -24,3 +24,6 @@ name = "Oversized file aborts sync"
 [[verification.activities]]
 id = "VA-CLI-0020-02"
 name = "Oversized alias aborts sync"
+
+[allocation]
+components = ["rqtk"]

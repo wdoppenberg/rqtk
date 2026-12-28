@@ -1,0 +1,25 @@
+id = "RQTK-CLI-0045"
+title = "History of one requirement"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "rqtk log <ID> shall list, newest first, the commits that changed the file of one requirement, need or stakeholder."
+rationale = "Takes the per-item history part of RQTK-SYS-0001's history half: who changed an item, when and why, without reading git log by hand."
+
+[trace]
+parents = ["RQTK-SYS-0001"]
+satisfies = ["NEED-0001"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "Two commits to one requirement are listed newest first, and commits to other files are not."
+
+[[verification.activities]]
+id = "VA-CLI-0045-01"
+name = "Log lists the commits that changed the item"
+
+[allocation]
+components = ["rqtk"]

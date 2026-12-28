@@ -20,3 +20,6 @@ success_criteria = "Sync exits with code 3, names the alias and versions, and le
 [[verification.activities]]
 id = "VA-CLI-0013-01"
 name = "Newer provider schema is refused"
+
+[allocation]
+components = ["rqtk"]

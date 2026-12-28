@@ -20,3 +20,6 @@ success_criteria = "Opening a fixture at an older tag returns the requirements a
 [[verification.activities]]
 id = "VA-CLIENT-0003-01"
 name = "Open at a tag, baseline and commit"
+
+[allocation]
+components = ["rqtk-client"]

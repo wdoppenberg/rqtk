@@ -23,3 +23,6 @@ name = "Schemas and rule explanations"
 [[verification.activities]]
 id = "VA-CLI-006-02"
 name = "Documentation matches the CLI"
+
+[allocation]
+components = ["rqtk"]

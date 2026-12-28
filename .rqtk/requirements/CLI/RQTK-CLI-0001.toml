@@ -19,3 +19,6 @@ success_criteria = "Every command's JSON parses, carries its `schema` version, a
 [[verification.activities]]
 id = "VA-CLI-001-01"
 name = "JSON contract"
+
+[allocation]
+components = ["rqtk"]

@@ -24,3 +24,6 @@ name = "add warns about untrusted content"
 [[verification.activities]]
 id = "VA-CLI-0009-02"
 name = "sync warns about untrusted content"
+
+[allocation]
+components = ["rqtk"]

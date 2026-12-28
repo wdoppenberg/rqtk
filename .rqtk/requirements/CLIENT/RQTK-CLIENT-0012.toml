@@ -20,3 +20,6 @@ success_criteria = "For every conformance fixture, each view from the client equ
 [[verification.activities]]
 id = "VA-CLIENT-0012-01"
 name = "Client views equal CLI JSON"
+
+[allocation]
+components = ["rqtk-client"]

@@ -20,3 +20,6 @@ success_criteria = "A provider spec whose element pointer does not resolve, or w
 [[verification.activities]]
 id = "VA-CLI-0026-01"
 name = "Unresolved provider specs abort sync"
+
+[allocation]
+components = ["rqtk"]

@@ -106,6 +106,7 @@ fn minimal_fixture(config: &str, reqs: &[(&str, &str)]) -> (TempDir, PathBuf) {
 
 // ── VA-SYS-001-01: lifecycle round-trip ──────────────────────────────────────
 
+#[verifies("VA-CORE-0038-01")]
 #[verifies("VA-SYS-001-01")]
 #[test]
 fn lifecycle_round_trip() {
@@ -163,6 +164,7 @@ phase = "Development"
 
 // ── VA-SYS-002-01: file format inspection ────────────────────────────────────
 
+#[verifies("VA-CORE-0038-01")]
 #[verifies("VA-SYS-001-02")]
 #[test]
 fn load_project_requirements_without_errors() {

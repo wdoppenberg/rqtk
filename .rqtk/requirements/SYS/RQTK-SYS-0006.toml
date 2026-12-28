@@ -20,3 +20,6 @@ success_criteria = "A provider marks a requirement as an interface by naming its
 [[verification.activities]]
 id = "VA-SYS-0006-01"
 name = "Pin, sync and trace to a provider repository"
+
+[allocation]
+subsystems = ["CLI", "CORE"]

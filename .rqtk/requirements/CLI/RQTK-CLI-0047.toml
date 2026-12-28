@@ -1,0 +1,25 @@
+id = "RQTK-CLI-0047"
+title = "Trace"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "High"
+statement = "rqtk trace <ID> shall show a requirement's ancestors up to the needs they satisfy and its descendants down to the leaves."
+rationale = "Takes the trace part of RQTK-SYS-0004's success criteria."
+
+[trace]
+parents = ["RQTK-SYS-0004"]
+satisfies = ["NEED-0001"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "Upward paths reach the root and its needs, downward paths include every child at every level, and an unknown ID is an error."
+
+[[verification.activities]]
+id = "VA-CLI-0047-01"
+name = "Trace shows ancestors and descendants"
+
+[allocation]
+components = ["rqtk"]

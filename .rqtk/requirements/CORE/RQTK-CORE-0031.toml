@@ -19,3 +19,6 @@ success_criteria = "A fixture with a user layer gets RQ044 for a user requiremen
 [[verification.activities]]
 id = "VA-CORE-0031-01"
 name = "Layer rules fire only with layers"
+
+[allocation]
+components = ["rqtk-core"]

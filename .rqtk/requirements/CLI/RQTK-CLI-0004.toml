@@ -19,3 +19,6 @@ success_criteria = "Created files lint clean and carry sequential IDs."
 [[verification.activities]]
 id = "VA-CLI-004-01"
 name = "Create items from flags"
+
+[allocation]
+components = ["rqtk"]

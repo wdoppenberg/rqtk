@@ -21,3 +21,6 @@ success_criteria = "The same document as YAML with comments and anchors and as r
 [[verification.activities]]
 id = "VA-CORE-0028-01"
 name = "Equivalent YAML and JSON documents hash identically"
+
+[allocation]
+components = ["rqtk-core"]

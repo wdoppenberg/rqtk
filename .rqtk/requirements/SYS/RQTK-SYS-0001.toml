@@ -31,3 +31,6 @@ name = "Baselines are git tags"
 [[verification.activities]]
 id = "VA-SYS-001-04"
 name = "Diffs between baselines"
+
+[allocation]
+subsystems = ["CLI", "CORE"]

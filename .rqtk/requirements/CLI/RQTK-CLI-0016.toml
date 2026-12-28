@@ -20,3 +20,6 @@ success_criteria = "Each command exits with code 2 and names the alias when give
 [[verification.activities]]
 id = "VA-CLI-0016-01"
 name = "Mutating commands refuse alias IDs"
+
+[allocation]
+components = ["rqtk"]

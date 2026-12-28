@@ -22,3 +22,6 @@ success_criteria = "The conformance suite passes in Rust, Python and TypeScript.
 [[verification.activities]]
 id = "VA-SYS-0007-01"
 name = "Conformance suite passes in all three languages"
+
+[allocation]
+subsystems = ["CLIENT"]

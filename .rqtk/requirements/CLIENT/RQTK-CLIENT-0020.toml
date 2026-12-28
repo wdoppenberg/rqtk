@@ -20,3 +20,6 @@ success_criteria = "The benchmark on the generated fixture stays under both limi
 [[verification.activities]]
 id = "VA-CLIENT-0020-01"
 name = "Open and query benchmark"
+
+[allocation]
+components = ["rqtk-client"]

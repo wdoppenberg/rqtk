@@ -24,3 +24,6 @@ name = "Views render alias-qualified nodes"
 [[verification.activities]]
 id = "VA-CLI-0015-02"
 name = "Provider status does not gate coverage"
+
+[allocation]
+components = ["rqtk"]

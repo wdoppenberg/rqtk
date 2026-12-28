@@ -24,3 +24,6 @@ name = "Mutually consuming repositories sync both ways"
 [[verification.activities]]
 id = "VA-CORE-0030-02"
 name = "A change does not propagate back to its origin"
+
+[allocation]
+components = ["rqtk-core"]

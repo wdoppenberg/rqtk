@@ -1,0 +1,25 @@
+id = "RQTK-CLI-0049"
+title = "Review a requirement"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "High"
+statement = "rqtk review <ID> shall record in `.rqtk/evidence.toml` that a Suspect requirement still holds after its tests passed again unchanged or an ancestor or need changed, and refuse a requirement whose change has not been tested."
+rationale = "Takes the settling half of RQTK-SYS-0005: review is the one command that clears review debt, and it must not clear a change no test has run against."
+
+[trace]
+parents = ["RQTK-SYS-0005"]
+satisfies = ["NEED-0002"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "A review settles unchanged tests and a changed parent, and is refused for a change that was not re-run."
+
+[[verification.activities]]
+id = "VA-CLI-0049-01"
+name = "Review settles review debt only"
+
+[allocation]
+components = ["rqtk"]

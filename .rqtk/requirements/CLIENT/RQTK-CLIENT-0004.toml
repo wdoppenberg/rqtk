@@ -24,3 +24,6 @@ name = "Open a remote URL at a ref"
 [[verification.activities]]
 id = "VA-CLIENT-0004-02"
 name = "Disallowed transports are refused"
+
+[allocation]
+components = ["rqtk-client"]

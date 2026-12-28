@@ -1,0 +1,25 @@
+id = "RQTK-CLI-0044"
+title = "Diff between revisions"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "High"
+statement = "rqtk diff <from> <to> shall list the requirements added, removed and changed between two git revisions or baselines."
+rationale = "Takes the diffs part of RQTK-SYS-0001's history half, as its success criteria name it."
+
+[trace]
+parents = ["RQTK-SYS-0001"]
+satisfies = ["NEED-0001"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "A requirement added between two baselines is listed as added; an unknown baseline is an error."
+
+[[verification.activities]]
+id = "VA-CLI-0044-01"
+name = "Diff lists added, removed and changed requirements"
+
+[allocation]
+components = ["rqtk"]

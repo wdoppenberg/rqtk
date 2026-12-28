@@ -1,0 +1,25 @@
+id = "RQTK-CLI-0048"
+title = "Coverage"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "High"
+statement = "rqtk coverage shall report each requirement's verification status and each need's satisfaction, and with --strict exit 1 when a requirement is not Verified."
+rationale = "Takes the coverage part of RQTK-SYS-0004's success criteria; --strict makes it a CI gate."
+
+[trace]
+parents = ["RQTK-SYS-0004"]
+satisfies = ["NEED-0002"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "Gaps, missing success criteria and unverified requirements are listed, and --strict fails on them."
+
+[[verification.activities]]
+id = "VA-CLI-0048-01"
+name = "Coverage reports status and fails strictly"
+
+[allocation]
+components = ["rqtk"]

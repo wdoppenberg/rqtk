@@ -20,3 +20,6 @@ success_criteria = "A provider's .rqtk/vendor/ is not copied into the consumer."
 [[verification.activities]]
 id = "VA-CLI-0012-01"
 name = "Provider vendor directory is ignored"
+
+[allocation]
+components = ["rqtk"]

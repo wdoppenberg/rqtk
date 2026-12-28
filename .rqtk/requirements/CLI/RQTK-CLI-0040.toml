@@ -24,3 +24,6 @@ name = "One requirement per operation"
 [[verification.activities]]
 id = "VA-CLI-0040-02"
 name = "A second run adds only new operations"
+
+[allocation]
+components = ["rqtk"]

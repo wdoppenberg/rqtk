@@ -24,3 +24,6 @@ name = "Rust: concurrent queries on one repository"
 [[verification.activities]]
 id = "VA-CLIENT-0021-02"
 name = "Python: calls on one repository overlap"
+
+[allocation]
+components = ["rqtk-client"]

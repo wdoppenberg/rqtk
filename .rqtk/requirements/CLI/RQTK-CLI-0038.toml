@@ -20,3 +20,6 @@ success_criteria = "A path source is listed with its path and count."
 [[verification.activities]]
 id = "VA-CLI-0038-01"
 name = "interfaces list shows path sources"
+
+[allocation]
+components = ["rqtk"]

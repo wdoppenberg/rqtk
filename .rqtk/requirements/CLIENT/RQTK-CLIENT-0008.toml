@@ -24,3 +24,6 @@ name = "Fatal causes fail"
 [[verification.activities]]
 id = "VA-CLIENT-0008-02"
 name = "Other problems become findings"
+
+[allocation]
+components = ["rqtk-client"]

@@ -19,3 +19,6 @@ success_criteria = "Unchanged tests after a change, and a changed parent or need
 [[verification.activities]]
 id = "VA-SYS-005-01"
 name = "Suspect until tests change or a review"
+
+[allocation]
+subsystems = ["CLI"]

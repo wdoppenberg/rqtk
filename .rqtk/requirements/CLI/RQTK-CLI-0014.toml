@@ -24,3 +24,6 @@ name = "list shows every alias"
 [[verification.activities]]
 id = "VA-CLI-0014-02"
 name = "An unreadable lockfile is an error"
+
+[allocation]
+components = ["rqtk"]

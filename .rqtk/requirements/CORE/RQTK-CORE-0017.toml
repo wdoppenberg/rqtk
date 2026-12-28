@@ -20,3 +20,6 @@ success_criteria = "On a repository with vendored interfaces, lint and coverage 
 [[verification.activities]]
 id = "VA-CORE-0017-01"
 name = "Lint and coverage run offline"
+
+[allocation]
+components = ["rqtk-core"]

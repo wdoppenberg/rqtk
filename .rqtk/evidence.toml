@@ -714,6 +714,124 @@ NEED-0003 = "v1:15126426291002770867f850f31b3adda90a4ee23a7cfb5f06fd6a2a04d9fecc
 RQTK-SYS-0003 = "v1:5169fc2b6cba136e2aa709bcdc0ef4ce76ee4df78993b736cc39df141f097681"
 
 [[activity]]
+id = "VA-CLI-0043-01"
+requirement = "RQTK-CLI-0043"
+requirement_hash = "v1:64cef4e0b023e3ba90d0a1023479d04a3a362cb9352ee3514d6a07466ecd570d"
+outcome = "passed"
+tests = [
+    "crates/rqtk/tests/integration_test.rs::baseline_creates_git_tag",
+    "crates/rqtk/tests/integration_test.rs::baseline_rejects_invalid_semver",
+]
+commit = "1880babe73df77779038d3345ac107179b03889a"
+tests_hash = "b445e12a15612b04+f236a8a34c193883"
+
+[activity.upstream]
+NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
+RQTK-SYS-0001 = "v1:daee0d65510a8b16e2cc789c50deb32d872e4b6552dec83a6a6f0d6002979380"
+
+[[activity]]
+id = "VA-CLI-0044-01"
+requirement = "RQTK-CLI-0044"
+requirement_hash = "v1:de8a95bcad2a64e3824deeebee282e2663509bbc440903d2503e2756cd3d2bd7"
+outcome = "passed"
+tests = [
+    "crates/rqtk/tests/integration_test.rs::diff_detects_added_requirement_between_baselines",
+    "crates/rqtk/tests/integration_test.rs::diff_fails_when_baseline_tag_does_not_exist",
+]
+commit = "1880babe73df77779038d3345ac107179b03889a"
+tests_hash = "104329113a549cdc+fa713bedb083d4d8"
+
+[activity.upstream]
+NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
+RQTK-SYS-0001 = "v1:daee0d65510a8b16e2cc789c50deb32d872e4b6552dec83a6a6f0d6002979380"
+
+[[activity]]
+id = "VA-CLI-0045-01"
+requirement = "RQTK-CLI-0045"
+requirement_hash = "v1:c73364ce4687125c39ec48728116661406259636553b399f4328ad60d376cd9f"
+outcome = "passed"
+tests = ["crates/rqtk/tests/integration_test.rs::log_lists_the_commits_that_changed_one_item_newest_first"]
+commit = "1880babe73df77779038d3345ac107179b03889a"
+tests_hash = "5edeeeb7c35e89cd"
+
+[activity.upstream]
+NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
+RQTK-SYS-0001 = "v1:daee0d65510a8b16e2cc789c50deb32d872e4b6552dec83a6a6f0d6002979380"
+
+[[activity]]
+id = "VA-CLI-0046-01"
+requirement = "RQTK-CLI-0046"
+requirement_hash = "v1:2b4dfa9434ef3f346e7d7b7e7d78e5a8580466e7d67c511d4c4908e86a71e0d6"
+outcome = "passed"
+tests = [
+    "crates/rqtk/tests/integration_test.rs::verify_leaves_evidence_alone_when_a_linked_test_was_skipped",
+    "crates/rqtk/tests/integration_test.rs::verify_partial_run_keeps_other_evidence",
+    "crates/rqtk/tests/integration_test.rs::verify_records_failures_and_exits_nonzero",
+]
+commit = "1880babe73df77779038d3345ac107179b03889a"
+tests_hash = "000f3deae9b67207+9f9e74bbb9141ae8+dcaee7bb1c956f57"
+
+[activity.upstream]
+NEED-0002 = "v1:feaff26cdd9b64e47de377b3249048689fd7adeefc39234e2972e9c24fffaeaf"
+RQTK-SYS-0002 = "v1:d8ba087f281bf257ed210576167c9189e8af1012e9a629a5341620eadef6e191"
+
+[[activity]]
+id = "VA-CLI-0047-01"
+requirement = "RQTK-CLI-0047"
+requirement_hash = "v1:cb243a6c4bb0e616795448c39dfe2f79712351b32b62e91e23fb17e90f9d0d08"
+outcome = "passed"
+tests = [
+    "crates/rqtk/tests/integration_test.rs::trace_deep_chain_upward_crosses_multiple_levels",
+    "crates/rqtk/tests/integration_test.rs::trace_downward_path_from_root_includes_children",
+    "crates/rqtk/tests/integration_test.rs::trace_leaf_has_empty_downward_section",
+    "crates/rqtk/tests/integration_test.rs::trace_unknown_id_exits_nonzero",
+    "crates/rqtk/tests/integration_test.rs::trace_upward_path_reaches_system_root",
+]
+commit = "1880babe73df77779038d3345ac107179b03889a"
+tests_hash = "6c69dcf087d23be2+7f1e0796b9073ae8+91b6fd04c3459e82+be7a2d93f58b9f43+f8dd9b7f532cbc07"
+
+[activity.upstream]
+NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
+NEED-0002 = "v1:feaff26cdd9b64e47de377b3249048689fd7adeefc39234e2972e9c24fffaeaf"
+RQTK-SYS-0004 = "v1:7734ccd142a6e02978586ba7fb734fcfab00e3b50a4acc8a5d0d4571dffeac3a"
+
+[[activity]]
+id = "VA-CLI-0048-01"
+requirement = "RQTK-CLI-0048"
+requirement_hash = "v1:a60e160b1a7717076336cf19adf179e0afc1bc55b8933f61a2133c2fbd8cba1e"
+outcome = "passed"
+tests = [
+    "crates/rqtk/tests/integration_test.rs::coverage_does_not_flag_fully_covered_requirements",
+    "crates/rqtk/tests/integration_test.rs::coverage_exits_nonzero_when_gaps_present_and_strict",
+    "crates/rqtk/tests/integration_test.rs::coverage_lists_requirement_missing_activities",
+    "crates/rqtk/tests/integration_test.rs::coverage_lists_requirement_missing_success_criteria",
+    "crates/rqtk/tests/integration_test.rs::coverage_strict_requires_every_requirement_verified_unless_allowed",
+]
+commit = "1880babe73df77779038d3345ac107179b03889a"
+tests_hash = "1ed999cba5c21026+68262adf2b1fafce+69bf4006127998f2+6ee0a7a18963bc41+ae75bcfc4c6f9ddc"
+
+[activity.upstream]
+NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
+NEED-0002 = "v1:feaff26cdd9b64e47de377b3249048689fd7adeefc39234e2972e9c24fffaeaf"
+RQTK-SYS-0004 = "v1:7734ccd142a6e02978586ba7fb734fcfab00e3b50a4acc8a5d0d4571dffeac3a"
+
+[[activity]]
+id = "VA-CLI-0049-01"
+requirement = "RQTK-CLI-0049"
+requirement_hash = "v1:a8d40164f397bc70534616e0cf5c2162d47757348b99cd0fab9a827212dfdfc1"
+outcome = "passed"
+tests = [
+    "crates/rqtk/tests/integration_test.rs::changed_parent_leaves_children_suspect_until_reviewed",
+    "crates/rqtk/tests/integration_test.rs::review_settles_unchanged_tests_but_not_an_unrun_change",
+]
+commit = "1880babe73df77779038d3345ac107179b03889a"
+tests_hash = "085b7b1d17b40f9f+530d645985915998"
+
+[activity.upstream]
+NEED-0002 = "v1:feaff26cdd9b64e47de377b3249048689fd7adeefc39234e2972e9c24fffaeaf"
+RQTK-SYS-0005 = "v1:4484db742fd1db24bc77baa745bd170c9057726dd20e0aefc023061c77b35b24"
+
+[[activity]]
 id = "VA-CLI-005-01"
 requirement = "RQTK-CLI-0005"
 requirement_hash = "v1:df3af5edcdb4ecccf383f995c5fc09507d1852ff0a4a486221283a814dd03b93"
@@ -768,7 +886,7 @@ RQTK-SYS-0003 = "v1:5169fc2b6cba136e2aa709bcdc0ef4ce76ee4df78993b736cc39df141f09
 [[activity]]
 id = "VA-CLI-007-01"
 requirement = "RQTK-CLI-0007"
-requirement_hash = "v1:572b19865d6d96e6eb1713fa704261d17a127bd2da81ebec7b5d743bc0d0352f"
+requirement_hash = "v1:28619556ed0f1a968cf10e8cab2c5d916dfe3d1655e974aa4110b6c60c6fed6a"
 outcome = "passed"
 tests = [
     "crates/rqtk/tests/integration_test.rs::export_csv_has_correct_header_and_rows",
@@ -777,17 +895,19 @@ tests = [
     "crates/rqtk/tests/integration_test.rs::export_markdown_has_heading_and_sections",
     "crates/rqtk/tests/integration_test.rs::export_unsupported_format_exits_nonzero",
 ]
-commit = "e0180056c9114038aa7e8b260aecd51cea3ff0a0"
+commit = "1880babe73df77779038d3345ac107179b03889a"
 tests_hash = "077bc58828c95c52+260fdb6309eeb2f1+4ec12f7bb12fa5ae+813b92edf4c79177+99c526b5e51aa08b"
+unchanged_tests = true
 
 [activity.upstream]
 NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
-RQTK-SYS-0001 = "v1:daee0d65510a8b16e2cc789c50deb32d872e4b6552dec83a6a6f0d6002979380"
+NEED-0002 = "v1:feaff26cdd9b64e47de377b3249048689fd7adeefc39234e2972e9c24fffaeaf"
+RQTK-SYS-0004 = "v1:7734ccd142a6e02978586ba7fb734fcfab00e3b50a4acc8a5d0d4571dffeac3a"
 
 [[activity]]
 id = "VA-CLI-007-02"
 requirement = "RQTK-CLI-0007"
-requirement_hash = "v1:572b19865d6d96e6eb1713fa704261d17a127bd2da81ebec7b5d743bc0d0352f"
+requirement_hash = "v1:28619556ed0f1a968cf10e8cab2c5d916dfe3d1655e974aa4110b6c60c6fed6a"
 outcome = "passed"
 tests = [
     "crates/rqtk/tests/integration_test.rs::graph_dot_output_contains_all_requirement_ids",
@@ -797,21 +917,24 @@ tests = [
     "crates/rqtk/tests/integration_test.rs::report_prints_markdown_to_stdout",
     "crates/rqtk/tests/integration_test.rs::report_shows_the_evidence_behind_each_activity_and_failures_first",
 ]
-commit = "03be2991507b8d39cb15936f9f3a33513373f11f"
+commit = "1880babe73df77779038d3345ac107179b03889a"
 tests_hash = "57cb8457c1e89dbc+7763f75d08865784+77ef6876f336e065+8361191f8c4718d2+8c8cf4ac678b9d3e+d3bb6a0641b4ecbc"
+unchanged_tests = true
 
 [activity.upstream]
 NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
-RQTK-SYS-0001 = "v1:daee0d65510a8b16e2cc789c50deb32d872e4b6552dec83a6a6f0d6002979380"
+NEED-0002 = "v1:feaff26cdd9b64e47de377b3249048689fd7adeefc39234e2972e9c24fffaeaf"
+RQTK-SYS-0004 = "v1:7734ccd142a6e02978586ba7fb734fcfab00e3b50a4acc8a5d0d4571dffeac3a"
 
 [[activity]]
 id = "VA-CLIENT-0001-01"
 requirement = "RQTK-CLIENT-0001"
-requirement_hash = "v1:3856231eca78b2799fbedcec0eb81e9713da71f51054dd9625ddbc78f92c6296"
+requirement_hash = "v1:51d794654a8b667039ecce04750730abcb4bc5f375248166add405447032f19e"
 outcome = "passed"
 tests = ["crates/rqtk-client/tests/public_api.rs::public_api_matches_the_record"]
-commit = "f68e841b8c04a091e89a9c2167f84430c934152a"
+commit = "1880babe73df77779038d3345ac107179b03889a"
 tests_hash = "8153794238a0b85c"
+unchanged_tests = true
 
 [activity.upstream]
 NEED-0007 = "v1:885fc6a7bbb2c84ce933170f0b199b8da39c599f74321e28f463efc70ca4d603"
@@ -2132,6 +2255,39 @@ NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b
 RQTK-SYS-0006 = "v1:d079f6d268dec474e9b7a35fde419057dd732aff9a02f51897b1ec0eaff1df00"
 
 [[activity]]
+id = "VA-CORE-0038-01"
+requirement = "RQTK-CORE-0038"
+requirement_hash = "v1:f5e0ca9105682057d6ec059ee47d1163f70d32763ae515071152dedd670278af"
+outcome = "passed"
+tests = [
+    "crates/rqtk-core/tests/requirements.rs::lifecycle_round_trip",
+    "crates/rqtk-core/tests/requirements.rs::load_project_requirements_without_errors",
+    "crates/rqtk/tests/integration_test.rs::lint_rule_rq102_file_name_must_match_id",
+]
+commit = "1880babe73df77779038d3345ac107179b03889a"
+tests_hash = "491f0c43bf0106fb+8332c4f553485b97+9c1116ac635c6429"
+
+[activity.upstream]
+NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
+RQTK-SYS-0001 = "v1:daee0d65510a8b16e2cc789c50deb32d872e4b6552dec83a6a6f0d6002979380"
+
+[[activity]]
+id = "VA-CORE-0039-01"
+requirement = "RQTK-CORE-0039"
+requirement_hash = "v1:a31939218bbc4ccef2eda300a3a0e4301985cee06bb9ad87b86f101ea900b9d2"
+outcome = "passed"
+tests = [
+    "crates/rqtk/tests/integration_test.rs::verify_records_failures_and_exits_nonzero",
+    "crates/rqtk/tests/integration_test.rs::verify_then_edit_makes_requirement_suspect_until_reverified",
+]
+commit = "1880babe73df77779038d3345ac107179b03889a"
+tests_hash = "16320c2e5aae749b+60a7eded64b31949"
+
+[activity.upstream]
+NEED-0002 = "v1:feaff26cdd9b64e47de377b3249048689fd7adeefc39234e2972e9c24fffaeaf"
+RQTK-SYS-0002 = "v1:d8ba087f281bf257ed210576167c9189e8af1012e9a629a5341620eadef6e191"
+
+[[activity]]
 id = "VA-CORE-004-01"
 requirement = "RQTK-CORE-0004"
 requirement_hash = "v1:32f6856143c332184a5243980128da32bbdcb4cf604f36013910460a76e47146"
@@ -2142,6 +2298,22 @@ tests = [
 ]
 commit = "03be2991507b8d39cb15936f9f3a33513373f11f"
 tests_hash = "0545152b09aea4d3+64ed1a26889f15be"
+
+[activity.upstream]
+NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
+RQTK-SYS-0001 = "v1:daee0d65510a8b16e2cc789c50deb32d872e4b6552dec83a6a6f0d6002979380"
+
+[[activity]]
+id = "VA-CORE-0040-01"
+requirement = "RQTK-CORE-0040"
+requirement_hash = "v1:75c580425ea612512d23b44b685d5e528d5c6fa759a089aa38ecf88bb66d7e7e"
+outcome = "passed"
+tests = [
+    "crates/rqtk/tests/schemas.rs::published_schemas_are_current",
+    "crates/rqtk/tests/schemas.rs::the_projects_own_files_validate_against_the_published_schemas",
+]
+commit = "1880babe73df77779038d3345ac107179b03889a"
+tests_hash = "010bfe17f4627a1e+1b716dbbca6e0476"
 
 [activity.upstream]
 NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
@@ -2311,7 +2483,7 @@ tests = [
     "crates/rqtk/tests/integration_test.rs::baseline_rejects_invalid_semver",
 ]
 commit = "03be2991507b8d39cb15936f9f3a33513373f11f"
-tests_hash = "1c77729e183b883a+78a60ca1f0b9b374"
+tests_hash = "1c77729e183b883a+98a55e99b03ded98"
 
 [activity.upstream]
 NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
@@ -2454,6 +2626,18 @@ unchanged_tests = true
 
 [activity.upstream]
 NEED-0002 = "v1:feaff26cdd9b64e47de377b3249048689fd7adeefc39234e2972e9c24fffaeaf"
+
+[[review]]
+requirement = "RQTK-CLI-0007"
+requirement_hash = "v1:28619556ed0f1a968cf10e8cab2c5d916dfe3d1655e974aa4110b6c60c6fed6a"
+date = "2026-12-28"
+commit = "1880babe73df77779038d3345ac107179b03889a"
+note = "PDR F-1: moved from SYS-0001 to SYS-0004, whose reporting side exports and the report take. The statement and tests are unchanged and still hold."
+
+[review.upstream]
+NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
+NEED-0002 = "v1:feaff26cdd9b64e47de377b3249048689fd7adeefc39234e2972e9c24fffaeaf"
+RQTK-SYS-0004 = "v1:7734ccd142a6e02978586ba7fb734fcfab00e3b50a4acc8a5d0d4571dffeac3a"
 
 [[review]]
 requirement = "RQTK-CLI-0008"
@@ -2714,6 +2898,18 @@ NEED-0004 = "v1:204d60a5b67fdedb914ace53324abae2c271f879b1b81382c32ed43e49d142c5
 NEED-0005 = "v1:aa0cfa26404a1023670b07753530d9e3bd9a2b706ac970a634f3024479e392a3"
 NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
 RQTK-SYS-0006 = "v1:d079f6d268dec474e9b7a35fde419057dd732aff9a02f51897b1ec0eaff1df00"
+
+[[review]]
+requirement = "RQTK-CLIENT-0001"
+requirement_hash = "v1:51d794654a8b667039ecce04750730abcb4bc5f375248166add405447032f19e"
+date = "2026-12-28"
+commit = "1880babe73df77779038d3345ac107179b03889a"
+note = "PDR F-6: public-api.txt added as an 'other' interface spec, so a change to the client's public API now makes consumers Suspect. The surface recorded there is the one the statement governs; the gix 0.84 update only deduplicated blanket impls."
+
+[review.upstream]
+NEED-0007 = "v1:885fc6a7bbb2c84ce933170f0b199b8da39c599f74321e28f463efc70ca4d603"
+NEED-0008 = "v1:c827a9a41aea19b7faad2fb9cd5bfef856792745d1b3d523d297b2aada088769"
+RQTK-SYS-0007 = "v1:8a44461f7d054b9d85f1758ddc1a571ef3c7c353e8fe4ef58c35d9121074a03f"
 
 [[review]]
 requirement = "RQTK-CLIENT-0021"

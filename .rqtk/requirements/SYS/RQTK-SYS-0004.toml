@@ -23,3 +23,6 @@ name = "Trace up and down the hierarchy"
 [[verification.activities]]
 id = "VA-SYS-004-02"
 name = "Coverage reports verification state"
+
+[allocation]
+subsystems = ["CLI", "CORE"]

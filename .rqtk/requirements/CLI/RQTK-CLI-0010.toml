@@ -24,3 +24,6 @@ name = "add records the alias"
 [[verification.activities]]
 id = "VA-CLI-0010-02"
 name = "Dry run writes nothing"
+
+[allocation]
+components = ["rqtk"]

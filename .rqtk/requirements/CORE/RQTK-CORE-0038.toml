@@ -1,0 +1,25 @@
+id = "RQTK-CORE-0038"
+title = "One file per item"
+category = "CORE"
+type = "Functional"
+state = "Draft"
+priority = "High"
+statement = "rqtk shall read each requirement, need and stakeholder from its own TOML file under `.rqtk/`, named after the item's ID."
+rationale = "Takes the storage half of RQTK-SYS-0001: one file per item keeps diffs, reviews and merges per item, and the ID in the name lets people and tools find an item without loading the set."
+
+[trace]
+parents = ["RQTK-SYS-0001"]
+satisfies = ["NEED-0001"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "Every item of a set loads from its own file; a file whose name differs from its ID is a lint error."
+
+[[verification.activities]]
+id = "VA-CORE-0038-01"
+name = "Items load from one file each, named by ID"
+
+[allocation]
+components = ["rqtk-core"]

@@ -20,3 +20,6 @@ success_criteria = "A pointer to an existing operation produces no finding; a mi
 [[verification.activities]]
 id = "VA-CORE-0026-01"
 name = "Unresolvable element pointer is an error"
+
+[allocation]
+components = ["rqtk-core"]

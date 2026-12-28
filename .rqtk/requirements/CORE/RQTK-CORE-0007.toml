@@ -24,3 +24,6 @@ name = "Interface detected by table, not by type"
 [[verification.activities]]
 id = "VA-CORE-0007-02"
 name = "Spec entries round-trip"
+
+[allocation]
+components = ["rqtk-core"]

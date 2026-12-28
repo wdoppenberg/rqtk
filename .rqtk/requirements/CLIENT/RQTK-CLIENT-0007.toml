@@ -20,3 +20,6 @@ success_criteria = "Files changed after opening do not change any answer until r
 [[verification.activities]]
 id = "VA-CLIENT-0007-01"
 name = "Queries ignore later edits until reload"
+
+[allocation]
+components = ["rqtk-client"]

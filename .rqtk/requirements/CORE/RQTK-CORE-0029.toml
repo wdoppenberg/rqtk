@@ -24,3 +24,6 @@ name = "Alias bomb is rejected"
 [[verification.activities]]
 id = "VA-CORE-0029-02"
 name = "Excessive nesting is rejected"
+
+[allocation]
+components = ["rqtk-core"]

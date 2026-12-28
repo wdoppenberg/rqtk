@@ -24,3 +24,6 @@ name = "remove deletes config, lockfile entry and vendor directory"
 [[verification.activities]]
 id = "VA-CLI-0017-02"
 name = "An unreadable lockfile stops remove before any change"
+
+[allocation]
+components = ["rqtk"]

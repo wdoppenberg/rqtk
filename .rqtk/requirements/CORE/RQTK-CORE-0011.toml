@@ -24,3 +24,6 @@ name = "Unknown alias is an error"
 [[verification.activities]]
 id = "VA-CORE-0011-02"
 name = "Requirement removed upstream is an error"
+
+[allocation]
+components = ["rqtk-core"]

@@ -27,3 +27,6 @@ name = "JUnit results"
 [[verification.activities]]
 id = "VA-CORE-006-03"
 name = "Real runner output per ecosystem"
+
+[allocation]
+components = ["rqtk-core", "rqtk-macros"]

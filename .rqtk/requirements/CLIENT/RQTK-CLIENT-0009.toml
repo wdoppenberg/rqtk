@@ -20,3 +20,6 @@ success_criteria = "The conformance suite triggers each error code and sees the 
 [[verification.activities]]
 id = "VA-CLIENT-0009-01"
 name = "Error codes match across languages"
+
+[allocation]
+components = ["rqtk-client", "rqtk-py", "rqtk-node"]

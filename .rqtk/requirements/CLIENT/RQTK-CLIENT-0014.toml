@@ -24,3 +24,6 @@ name = "TypeScript opens and queries a repository"
 [[verification.activities]]
 id = "VA-CLIENT-0014-02"
 name = "Opening does not block the event loop"
+
+[allocation]
+components = ["rqtk-client", "rqtk-node"]

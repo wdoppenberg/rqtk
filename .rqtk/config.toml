@@ -55,7 +55,7 @@ levels = ["Safety-Critical", "Mission-Critical", "Non-Critical"]
 [validation]
 require_rationale = true
 require_verification_method = true
-require_parent_for_levels = ["CLI", "CORE"]
+require_parent_for_categories = ["CLI", "CORE"]
 forbid_orphans = true
 forbid_circular_traces = true
 allow_tbd = false

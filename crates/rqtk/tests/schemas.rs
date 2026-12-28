@@ -351,6 +351,7 @@ fn published_path(kind: &str, category: &str) -> PathBuf {
     }
 }
 
+#[verifies("VA-CORE-0040-01")]
 #[verifies("VA-CLI-0028-01")]
 #[test]
 fn published_schemas_are_current() {
@@ -381,4 +382,69 @@ fn published_schemas_are_current() {
         "published schemas differ from `rqtk schema`; run with RQTK_UPDATE_SNAPSHOTS=1:\n{}",
         stale.join("\n")
     );
+}
+
+/// `value` as JSON, with TOML dates and times as the strings the published schemas describe.
+fn toml_to_json(value: toml::Value) -> Value {
+    match value {
+        toml::Value::String(s) => Value::String(s),
+        toml::Value::Integer(i) => Value::from(i),
+        toml::Value::Float(f) => Value::from(f),
+        toml::Value::Boolean(b) => Value::Bool(b),
+        toml::Value::Datetime(d) => Value::String(d.to_string()),
+        toml::Value::Array(items) => Value::Array(items.into_iter().map(toml_to_json).collect()),
+        toml::Value::Table(table) => Value::Object(
+            table
+                .into_iter()
+                .map(|(k, v)| (k, toml_to_json(v)))
+                .collect(),
+        ),
+    }
+}
+
+#[verifies("VA-CORE-0040-01")]
+#[test]
+fn the_projects_own_files_validate_against_the_published_schemas() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let rqtk_dir = root.join(".rqtk");
+    let mut files: Vec<(&str, PathBuf)> = vec![
+        ("config", rqtk_dir.join("config.toml")),
+        ("evidence", rqtk_dir.join("evidence.toml")),
+    ];
+    for (kind, dir) in [
+        ("requirement", "requirements"),
+        ("need", "needs"),
+        ("stakeholder", "stakeholders"),
+    ] {
+        let mut stack = vec![rqtk_dir.join(dir)];
+        while let Some(d) = stack.pop() {
+            for entry in fs::read_dir(&d).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    stack.push(path);
+                } else if path.extension().is_some_and(|e| e == "toml") {
+                    files.push((kind, path));
+                }
+            }
+        }
+    }
+    assert!(files.len() > 100, "only {} files found", files.len());
+    for (kind, path) in files {
+        let schema: Value =
+            serde_json::from_str(&fs::read_to_string(published_path(kind, "file")).unwrap())
+                .unwrap();
+        let validator = jsonschema::validator_for(&schema)
+            .unwrap_or_else(|e| panic!("schema/{kind}.schema.json is not valid: {e}"));
+        let document = toml_to_json(toml::from_str(&fs::read_to_string(&path).unwrap()).unwrap());
+        let errors: Vec<String> = validator
+            .iter_errors(&document)
+            .map(|e| format!("{e} at {}", e.instance_path()))
+            .collect();
+        assert!(
+            errors.is_empty(),
+            "{} does not match schema/{kind}.schema.json:\n{}",
+            path.display(),
+            errors.join("\n")
+        );
+    }
 }

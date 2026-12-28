@@ -1,0 +1,25 @@
+id = "RQTK-CORE-0039"
+title = "Status from evidence"
+category = "CORE"
+type = "Functional"
+state = "Draft"
+priority = "High"
+statement = "rqtk shall derive a test-linked activity's status only from its recorded evidence: Passed when it passed for the requirement's current content hash, Failed when it failed, Suspect when it passed for another hash, and Not run without evidence."
+rationale = "Takes the derivation half of RQTK-SYS-0002: one rule, applied the same way by every command and the client."
+
+[trace]
+parents = ["RQTK-SYS-0002"]
+satisfies = ["NEED-0002"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "Editing a verified requirement makes it Suspect, a failed result makes it Failed, and re-running the tests makes it Verified again."
+
+[[verification.activities]]
+id = "VA-CORE-0039-01"
+name = "Status follows the evidence"
+
+[allocation]
+components = ["rqtk-core"]

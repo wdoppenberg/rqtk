@@ -23,3 +23,6 @@ name = "Cycle detection"
 [[verification.activities]]
 id = "VA-CORE-002-02"
 name = "Lint rule matrix"
+
+[allocation]
+components = ["rqtk-core"]

@@ -19,3 +19,6 @@ success_criteria = "Each class of outcome yields its documented exit code."
 [[verification.activities]]
 id = "VA-CLI-002-01"
 name = "Exit code per outcome"
+
+[allocation]
+components = ["rqtk"]
