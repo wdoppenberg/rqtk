@@ -6,6 +6,11 @@ All notable changes to the `rqtk` command line. The format follows
 
 ## [Unreleased]
 
+### Security
+- **gix 0.90**, which fixes GHSA-q54r-jf2p-rfr2: an untrusted `.git/config` could turn off
+  gix's checks that keep checkouts from writing into `.git`. rqtk reads provider
+  repositories during `interfaces sync`, and repositories at a ref through the client.
+
 ### Changed
 - **An AsyncAPI spec entry with an `element` hashes only that element,** and what it
   references, in a canonical form, as OpenAPI entries do. The element must be a JSON pointer
