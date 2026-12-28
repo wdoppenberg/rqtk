@@ -22,3 +22,6 @@ success_criteria = "A tree declares another tree of the repository by relative p
 [[verification.activities]]
 id = "VA-SYS-0008-01"
 name = "Consume a sibling tree by path"
+
+[allocation]
+subsystems = ["CLI", "CORE"]

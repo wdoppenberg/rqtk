@@ -20,3 +20,6 @@ success_criteria = "Every field of every generated Python and TypeScript type ha
 [[verification.activities]]
 id = "VA-CLIENT-0015-01"
 name = "Generated field names equal schema properties"
+
+[allocation]
+components = ["rqtk-client", "rqtk-py", "rqtk-node"]

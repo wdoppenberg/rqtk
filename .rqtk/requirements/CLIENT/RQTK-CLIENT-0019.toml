@@ -20,3 +20,6 @@ success_criteria = "A test reads every manifest and fails when any version diffe
 [[verification.activities]]
 id = "VA-CLIENT-0019-01"
 name = "Manifest versions agree"
+
+[allocation]
+components = ["rqtk-client", "rqtk-py", "rqtk-node"]

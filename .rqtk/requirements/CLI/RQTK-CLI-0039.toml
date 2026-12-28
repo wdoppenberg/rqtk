@@ -20,3 +20,6 @@ success_criteria = "Changing a sibling's interface requirement after a commit ma
 [[verification.activities]]
 id = "VA-CLI-0039-01"
 name = "Impact of a sibling change"
+
+[allocation]
+components = ["rqtk"]

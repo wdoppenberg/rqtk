@@ -20,3 +20,6 @@ success_criteria = "The config gains the alias with a relative path and nothing 
 [[verification.activities]]
 id = "VA-CLI-0037-01"
 name = "interfaces add --path"
+
+[allocation]
+components = ["rqtk"]

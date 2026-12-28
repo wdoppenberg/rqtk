@@ -28,3 +28,6 @@ name = "Added vendored file is an error"
 [[verification.activities]]
 id = "VA-CORE-0013-03"
 name = "Deleted vendored file is an error"
+
+[allocation]
+components = ["rqtk-core"]

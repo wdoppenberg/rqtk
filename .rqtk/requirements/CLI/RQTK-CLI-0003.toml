@@ -19,3 +19,6 @@ success_criteria = "Dry runs report their changes and leave the repository byte-
 [[verification.activities]]
 id = "VA-CLI-003-01"
 name = "Dry runs write nothing"
+
+[allocation]
+components = ["rqtk"]

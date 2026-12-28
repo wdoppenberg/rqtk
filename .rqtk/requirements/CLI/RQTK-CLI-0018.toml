@@ -24,3 +24,6 @@ name = "Disallowed transports are rejected"
 [[verification.activities]]
 id = "VA-CLI-0018-02"
 name = "File URLs need an explicit flag"
+
+[allocation]
+components = ["rqtk"]

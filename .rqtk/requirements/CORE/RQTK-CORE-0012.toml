@@ -24,3 +24,6 @@ name = "Upstream change makes consumers Suspect"
 [[verification.activities]]
 id = "VA-CORE-0012-02"
 name = "Review clears the Suspect state"
+
+[allocation]
+components = ["rqtk-core"]

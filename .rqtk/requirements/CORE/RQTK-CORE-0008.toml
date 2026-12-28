@@ -28,3 +28,6 @@ name = "CRLF and LF checkouts hash identically"
 [[verification.activities]]
 id = "VA-CORE-0008-03"
 name = "Impact and diff see a change to spec files alone"
+
+[allocation]
+components = ["rqtk-core"]

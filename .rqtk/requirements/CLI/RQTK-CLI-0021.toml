@@ -21,3 +21,6 @@ success_criteria = "Vendored text containing Markdown, HTML and links appears li
 id = "VA-CLI-0021-01"
 name = "Markdown and HTML are escaped"
 
+
+[allocation]
+components = ["rqtk"]

@@ -24,3 +24,6 @@ name = "Glob matches are hashed and vendored"
 [[verification.activities]]
 id = "VA-CORE-0022-02"
 name = "Only the repository's own ignore files apply"
+
+[allocation]
+components = ["rqtk-core"]

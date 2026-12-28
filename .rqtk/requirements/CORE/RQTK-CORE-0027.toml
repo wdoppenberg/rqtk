@@ -28,3 +28,6 @@ name = "Unrelated changes leave the hash unchanged"
 [[verification.activities]]
 id = "VA-CORE-0027-03"
 name = "What governs an operation from outside it changes the hash"
+
+[allocation]
+components = ["rqtk-core"]

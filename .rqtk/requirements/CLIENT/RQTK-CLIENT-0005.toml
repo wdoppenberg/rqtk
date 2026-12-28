@@ -24,3 +24,6 @@ name = "Cache location and override"
 [[verification.activities]]
 id = "VA-CLIENT-0005-02"
 name = "Only clear_cache deletes the cache"
+
+[allocation]
+components = ["rqtk-client"]

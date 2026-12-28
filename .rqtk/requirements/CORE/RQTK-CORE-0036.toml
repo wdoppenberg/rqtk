@@ -20,3 +20,6 @@ success_criteria = "Changing the element or a schema it references changes the h
 [[verification.activities]]
 id = "VA-CORE-0036-01"
 name = "AsyncAPI element and its references are hashed"
+
+[allocation]
+components = ["rqtk-core"]

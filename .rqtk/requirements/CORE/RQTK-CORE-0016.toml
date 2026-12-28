@@ -24,3 +24,6 @@ name = "Consumer policy ignored for vendored requirements"
 [[verification.activities]]
 id = "VA-CORE-0016-02"
 name = "An unreadable vendored requirement is an error"
+
+[allocation]
+components = ["rqtk-core"]

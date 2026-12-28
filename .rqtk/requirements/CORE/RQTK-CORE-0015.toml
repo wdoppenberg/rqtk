@@ -20,3 +20,6 @@ success_criteria = "A branch ref produces a warning; a tag or SHA produces none.
 [[verification.activities]]
 id = "VA-CORE-0015-01"
 name = "Branch ref warns"
+
+[allocation]
+components = ["rqtk-core"]

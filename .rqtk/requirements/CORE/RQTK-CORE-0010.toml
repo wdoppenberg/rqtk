@@ -24,3 +24,6 @@ name = "Consumes link resolves to a vendored requirement"
 [[verification.activities]]
 id = "VA-CORE-0010-02"
 name = "Consumes links are part of the content hash"
+
+[allocation]
+components = ["rqtk-core"]

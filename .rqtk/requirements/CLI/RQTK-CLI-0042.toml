@@ -20,3 +20,6 @@ success_criteria = "The committed .agents/skills and the bundled skills hold the
 [[verification.activities]]
 id = "VA-CLI-0042-01"
 name = "Committed skills match the bundled skills"
+
+[allocation]
+components = ["rqtk"]

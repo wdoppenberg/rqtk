@@ -19,3 +19,6 @@ success_criteria = "Rehash and baseline change only the keys they own."
 [[verification.activities]]
 id = "VA-CORE-004-01"
 name = "Rehash keeps comments"
+
+[allocation]
+components = ["rqtk-core"]

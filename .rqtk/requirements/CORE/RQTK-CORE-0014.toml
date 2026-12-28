@@ -24,3 +24,6 @@ name = "Config/lock mismatch is an error"
 [[verification.activities]]
 id = "VA-CORE-0014-02"
 name = "Orphaned vendor content is an error"
+
+[allocation]
+components = ["rqtk-core"]

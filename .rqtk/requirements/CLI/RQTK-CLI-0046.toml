@@ -1,0 +1,25 @@
+id = "RQTK-CLI-0046"
+title = "Record test evidence"
+category = "CLI"
+type = "Functional"
+state = "Draft"
+priority = "High"
+statement = "rqtk verify --results <junit> shall record, for each activity whose linked tests ran, the outcome, the requirement's content hash and the commit in `.rqtk/evidence.toml`."
+rationale = "Takes the recording half of RQTK-SYS-0002: status can only come from test results if they are recorded against the content they tested."
+
+[trace]
+parents = ["RQTK-SYS-0002"]
+satisfies = ["NEED-0002"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "Passing and failing results are recorded with the hash; activities whose tests did not run keep their evidence."
+
+[[verification.activities]]
+id = "VA-CLI-0046-01"
+name = "Verify records outcome, hash and commit"
+
+[allocation]
+components = ["rqtk"]

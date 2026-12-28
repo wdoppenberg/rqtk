@@ -28,3 +28,6 @@ name = "Escaping relative refs are rejected"
 [[verification.activities]]
 id = "VA-CORE-0025-03"
 name = "An escaping spec path is an error"
+
+[allocation]
+components = ["rqtk-core"]

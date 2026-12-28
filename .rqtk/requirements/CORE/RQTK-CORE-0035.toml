@@ -20,3 +20,6 @@ success_criteria = "Sync writes nothing for a path source; a snapshot or lockfil
 [[verification.activities]]
 id = "VA-CORE-0035-01"
 name = "Sync skips path sources"
+
+[allocation]
+components = ["rqtk-core"]

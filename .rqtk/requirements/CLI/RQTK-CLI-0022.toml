@@ -20,3 +20,6 @@ success_criteria = "Syncing one alias leaves every other alias's vendor director
 [[verification.activities]]
 id = "VA-CLI-0022-01"
 name = "Single-alias sync leaves other aliases unchanged"
+
+[allocation]
+components = ["rqtk"]

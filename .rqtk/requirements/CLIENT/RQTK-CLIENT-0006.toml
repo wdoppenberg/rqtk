@@ -20,3 +20,6 @@ success_criteria = "The status of each requirement opened at a tag equals what `
 [[verification.activities]]
 id = "VA-CLIENT-0006-01"
 name = "Status at a tag equals coverage in its checkout"
+
+[allocation]
+components = ["rqtk-client"]

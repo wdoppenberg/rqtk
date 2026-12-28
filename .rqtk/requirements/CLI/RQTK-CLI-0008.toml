@@ -20,3 +20,6 @@ success_criteria = "Absolute paths and paths containing .. that escape the repos
 [[verification.activities]]
 id = "VA-CLI-0008-01"
 name = "Escaping spec path aborts sync"
+
+[allocation]
+components = ["rqtk"]

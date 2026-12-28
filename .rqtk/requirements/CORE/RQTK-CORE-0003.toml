@@ -19,3 +19,6 @@ success_criteria = "Semantic edits change the hash; administrative edits do not;
 [[verification.activities]]
 id = "VA-CORE-003-01"
 name = "Hash tracks semantic fields only"
+
+[allocation]
+components = ["rqtk-core"]

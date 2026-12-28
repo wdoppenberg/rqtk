@@ -24,3 +24,6 @@ name = "Missing spec path is an error"
 [[verification.activities]]
 id = "VA-CORE-0009-02"
 name = "Unknown spec format is an error"
+
+[allocation]
+components = ["rqtk-core"]

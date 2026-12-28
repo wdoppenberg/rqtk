@@ -24,3 +24,6 @@ name = "OpenAPI 3.0 and 3.1 in YAML and JSON parse"
 [[verification.activities]]
 id = "VA-CORE-0023-02"
 name = "Unparseable document is a located error"
+
+[allocation]
+components = ["rqtk-core"]

@@ -20,3 +20,6 @@ success_criteria = "For a fixture, every link appears from both ends, and nothin
 [[verification.activities]]
 id = "VA-CLIENT-0010-01"
 name = "Links in both directions"
+
+[allocation]
+components = ["rqtk-client"]

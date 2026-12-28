@@ -20,3 +20,6 @@ success_criteria = "Removing an operation from the document lists the requiremen
 [[verification.activities]]
 id = "VA-CLI-0041-01"
 name = "Removed operations are listed"
+
+[allocation]
+components = ["rqtk"]

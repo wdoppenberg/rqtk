@@ -24,3 +24,6 @@ name = "Read a sibling tree in place"
 [[verification.activities]]
 id = "VA-CORE-0034-02"
 name = "Trees that consume each other"
+
+[allocation]
+components = ["rqtk-core"]

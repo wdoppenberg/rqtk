@@ -26,3 +26,6 @@ evidence = [
   "https://github.com/wdoppenberg/rqtk/actions/runs/42788975281",
   "https://github.com/wdoppenberg/rqtk/actions/runs/42788975484",
 ]
+
+[allocation]
+components = ["rqtk-client", "rqtk-py", "rqtk-node"]

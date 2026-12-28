@@ -20,3 +20,6 @@ success_criteria = "A vendored title containing an ANSI escape sequence is print
 [[verification.activities]]
 id = "VA-CLI-0027-01"
 name = "Provider control characters are not printed"
+
+[allocation]
+components = ["rqtk"]

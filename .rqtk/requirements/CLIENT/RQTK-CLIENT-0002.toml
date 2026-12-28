@@ -20,3 +20,6 @@ success_criteria = "Opening a fixture checkout returns its requirements, needs a
 [[verification.activities]]
 id = "VA-CLIENT-0002-01"
 name = "Open a working tree"
+
+[allocation]
+components = ["rqtk-client"]

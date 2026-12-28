@@ -30,3 +30,6 @@ success_criteria = "Every `--json` document of every command validates against i
 [[verification.activities]]
 id = "VA-CLI-0028-01"
 name = "Every --json document validates"
+
+[allocation]
+components = ["rqtk", "rqtk-client"]

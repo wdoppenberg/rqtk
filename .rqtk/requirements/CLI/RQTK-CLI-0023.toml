@@ -20,3 +20,6 @@ success_criteria = "After a sync that changes one consumed requirement, impact l
 [[verification.activities]]
 id = "VA-CLI-0023-01"
 name = "impact lists consumers of changed interfaces"
+
+[allocation]
+components = ["rqtk"]

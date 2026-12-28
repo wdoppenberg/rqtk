@@ -20,3 +20,6 @@ success_criteria = "A path source loads; a source with both or neither is a lint
 [[verification.activities]]
 id = "VA-CORE-0032-01"
 name = "Path, git, both and neither"
+
+[allocation]
+components = ["rqtk-core"]

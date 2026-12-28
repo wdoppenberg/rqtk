@@ -23,3 +23,6 @@ name = "Context briefing for any item"
 [[verification.activities]]
 id = "VA-SYS-003-02"
 name = "Impact of a change"
+
+[allocation]
+subsystems = ["CLI", "CORE"]

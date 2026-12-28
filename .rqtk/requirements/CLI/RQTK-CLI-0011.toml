@@ -28,3 +28,6 @@ name = "Lockfile records SHA and hashes"
 [[verification.activities]]
 id = "VA-CLI-0011-03"
 name = "A baseline name resolves to its rqtk/ tag"
+
+[allocation]
+components = ["rqtk"]

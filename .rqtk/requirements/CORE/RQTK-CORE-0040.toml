@@ -1,0 +1,29 @@
+id = "RQTK-CORE-0040"
+title = "File formats"
+category = "CORE"
+type = "Interface"
+state = "Draft"
+priority = "High"
+statement = "rqtk shall read requirement, need, stakeholder, config and evidence files that conform to the JSON schemas it publishes under `schema/`."
+rationale = "The files are the interface between people, agents, every rqtk version, the client and other tools; the 2.0 compatibility promise rests on them, and the published schemas are their definition."
+
+[trace]
+parents = ["RQTK-SYS-0001"]
+satisfies = ["NEED-0001"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "The project's own files validate against the published schemas, and the published schemas equal what rqtk generates."
+
+[[verification.activities]]
+id = "VA-CORE-0040-01"
+name = "Files validate against the published schemas"
+
+[[interface.specs]]
+format = "jsonschema"
+path = "schema/*.schema.json"
+
+[allocation]
+components = ["rqtk-core"]

@@ -21,3 +21,6 @@ success_criteria = "A symlinked spec file, spec directory or requirement file in
 id = "VA-CORE-0018-01"
 name = "Symlinks in provider content are rejected"
 
+
+[allocation]
+components = ["rqtk-core"]

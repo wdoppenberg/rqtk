@@ -24,3 +24,6 @@ name = "Each filter field"
 [[verification.activities]]
 id = "VA-CLIENT-0011-02"
 name = "Serialised filters agree across languages"
+
+[allocation]
+components = ["rqtk-client"]

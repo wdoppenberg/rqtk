@@ -23,3 +23,6 @@ name = "Every broken file in one run"
 [[verification.activities]]
 id = "VA-CORE-001-02"
 name = "Strict, versioned schema"
+
+[allocation]
+components = ["rqtk-core"]

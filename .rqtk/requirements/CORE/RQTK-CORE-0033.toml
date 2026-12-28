@@ -20,3 +20,6 @@ success_criteria = "Absolute, escaping and non-tree paths are lint errors and lo
 [[verification.activities]]
 id = "VA-CORE-0033-01"
 name = "Paths outside the repository or without a tree"
+
+[allocation]
+components = ["rqtk-core"]

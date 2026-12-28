@@ -27,3 +27,6 @@ name = "Failures are recorded and reported"
 [[verification.activities]]
 id = "VA-SYS-002-03"
 name = "Partial runs keep other evidence"
+
+[allocation]
+subsystems = ["CLI", "CORE"]

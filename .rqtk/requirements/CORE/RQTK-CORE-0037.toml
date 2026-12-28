@@ -20,3 +20,6 @@ success_criteria = "A pointer to an existing operation produces no finding; a mi
 [[verification.activities]]
 id = "VA-CORE-0037-01"
 name = "Unresolvable AsyncAPI element is an error"
+
+[allocation]
+components = ["rqtk-core"]

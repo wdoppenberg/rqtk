@@ -19,3 +19,6 @@ success_criteria = "Skills install into both locations, upgrade cleanly and keep
 [[verification.activities]]
 id = "VA-CLI-005-01"
 name = "Install and upgrade skills"
+
+[allocation]
+components = ["rqtk"]

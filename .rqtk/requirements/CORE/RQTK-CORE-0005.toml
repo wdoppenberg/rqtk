@@ -19,3 +19,6 @@ success_criteria = "Values outside the configuration are reported; configured va
 [[verification.activities]]
 id = "VA-CORE-005-01"
 name = "Configured values"
+
+[allocation]
+components = ["rqtk-core"]

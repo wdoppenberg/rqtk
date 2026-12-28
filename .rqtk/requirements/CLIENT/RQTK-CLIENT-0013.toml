@@ -24,3 +24,6 @@ name = "Python opens and queries a repository"
 [[verification.activities]]
 id = "VA-CLIENT-0013-02"
 name = "Loading releases the GIL"
+
+[allocation]
+components = ["rqtk-client", "rqtk-py"]

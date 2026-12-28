@@ -24,3 +24,6 @@ name = "Relative-file refs are followed transitively"
 [[verification.activities]]
 id = "VA-CORE-0024-02"
 name = "Reference cycles terminate"
+
+[allocation]
+components = ["rqtk-core"]
