@@ -3032,6 +3032,42 @@ NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b
 RQTK-SYS-0006 = "v1:d079f6d268dec474e9b7a35fde419057dd732aff9a02f51897b1ec0eaff1df00"
 
 [[review]]
+requirement = "RQTK-CLI-0037"
+requirement_hash = "v1:1cceb0e952a85ff6095d1c1fb18771b9d4953594d72313c3c861922204194293"
+date = "2026-12-28"
+commit = "7f052e738757b8a914bccd9db2a173ec56a9f527"
+note = 'NEED-0009 gained "and checked together in one run", which RQTK-SYS-0009 covers; consuming another tree by path source is unchanged.'
+
+[review.upstream]
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+NEED-0009 = "v1:1545aca233b57033620574464631a61d2d494dff60817a28b06f4d8dadb1daff"
+RQTK-SYS-0008 = "v1:648a883970ae44edccc8890707ff90e6000c8a1e49b6543c7a2ade74c849ead7"
+
+[[review]]
+requirement = "RQTK-CLI-0038"
+requirement_hash = "v1:84536e0f53a68bc53bd10397573d6bfbc61f3ffd42b71209198795b561700e03"
+date = "2026-12-28"
+commit = "7f052e738757b8a914bccd9db2a173ec56a9f527"
+note = 'NEED-0009 gained "and checked together in one run", which RQTK-SYS-0009 covers; consuming another tree by path source is unchanged.'
+
+[review.upstream]
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+NEED-0009 = "v1:1545aca233b57033620574464631a61d2d494dff60817a28b06f4d8dadb1daff"
+RQTK-SYS-0008 = "v1:648a883970ae44edccc8890707ff90e6000c8a1e49b6543c7a2ade74c849ead7"
+
+[[review]]
+requirement = "RQTK-CLI-0039"
+requirement_hash = "v1:e93e592ddd499b441b9ca93c69e0c6da076320d0e74a03303b516730e9e97140"
+date = "2026-12-28"
+commit = "7f052e738757b8a914bccd9db2a173ec56a9f527"
+note = 'NEED-0009 gained "and checked together in one run", which RQTK-SYS-0009 covers; consuming another tree by path source is unchanged.'
+
+[review.upstream]
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+NEED-0009 = "v1:1545aca233b57033620574464631a61d2d494dff60817a28b06f4d8dadb1daff"
+RQTK-SYS-0008 = "v1:648a883970ae44edccc8890707ff90e6000c8a1e49b6543c7a2ade74c849ead7"
+
+[[review]]
 requirement = "RQTK-CLIENT-0001"
 requirement_hash = "v1:51d794654a8b667039ecce04750730abcb4bc5f375248166add405447032f19e"
 date = "2026-12-28"
@@ -3355,6 +3391,65 @@ NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b
 RQTK-SYS-0006 = "v1:d079f6d268dec474e9b7a35fde419057dd732aff9a02f51897b1ec0eaff1df00"
 
 [[review]]
+requirement = "RQTK-CORE-0032"
+requirement_hash = "v1:b15e425214978f765f0d1cbd3a1b631a2975ef8ee5182e1f5ea4bce38173053d"
+date = "2026-12-28"
+commit = "7f052e738757b8a914bccd9db2a173ec56a9f527"
+note = 'NEED-0009 gained "and checked together in one run", which RQTK-SYS-0009 covers; consuming another tree by path source is unchanged.'
+
+[review.upstream]
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+NEED-0009 = "v1:1545aca233b57033620574464631a61d2d494dff60817a28b06f4d8dadb1daff"
+RQTK-SYS-0008 = "v1:648a883970ae44edccc8890707ff90e6000c8a1e49b6543c7a2ade74c849ead7"
+
+[[review]]
+requirement = "RQTK-CORE-0033"
+requirement_hash = "v1:66fb4e06d9eab02e38916b8eabc3ca498b5fce328dbfd0f4304a9fb3ac2d64ea"
+date = "2026-12-28"
+commit = "7f052e738757b8a914bccd9db2a173ec56a9f527"
+note = 'NEED-0009 gained "and checked together in one run", which RQTK-SYS-0009 covers; consuming another tree by path source is unchanged.'
+
+[review.upstream]
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+NEED-0009 = "v1:1545aca233b57033620574464631a61d2d494dff60817a28b06f4d8dadb1daff"
+RQTK-SYS-0008 = "v1:648a883970ae44edccc8890707ff90e6000c8a1e49b6543c7a2ade74c849ead7"
+
+[[review]]
+requirement = "RQTK-CORE-0034"
+requirement_hash = "v1:3f17842e40ef6808a016ae87cd500b5850ec1583cc30452c3daee340a9ebfdcb"
+date = "2026-12-28"
+commit = "7f052e738757b8a914bccd9db2a173ec56a9f527"
+note = 'NEED-0009 gained "and checked together in one run", which RQTK-SYS-0009 covers; consuming another tree by path source is unchanged.'
+
+[review.upstream]
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+NEED-0009 = "v1:1545aca233b57033620574464631a61d2d494dff60817a28b06f4d8dadb1daff"
+RQTK-SYS-0008 = "v1:648a883970ae44edccc8890707ff90e6000c8a1e49b6543c7a2ade74c849ead7"
+
+[[review]]
+requirement = "RQTK-CORE-0035"
+requirement_hash = "v1:1d145a17522aeee55f903ccb9e0094a6bed21d5895848df473815ccaee58c9e2"
+date = "2026-12-28"
+commit = "7f052e738757b8a914bccd9db2a173ec56a9f527"
+note = 'NEED-0009 gained "and checked together in one run", which RQTK-SYS-0009 covers; consuming another tree by path source is unchanged.'
+
+[review.upstream]
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+NEED-0009 = "v1:1545aca233b57033620574464631a61d2d494dff60817a28b06f4d8dadb1daff"
+RQTK-SYS-0008 = "v1:648a883970ae44edccc8890707ff90e6000c8a1e49b6543c7a2ade74c849ead7"
+
+[[review]]
+requirement = "RQTK-CORE-0040"
+requirement_hash = "v1:34f4783ff3ec6c2093517d24ed3a865e0624bd8b0ff226a9e5a0cc1025cd1f76"
+date = "2026-12-28"
+commit = "7f052e738757b8a914bccd9db2a173ec56a9f527"
+note = "The published file schemas gained workspace.schema.json for .rqtk/workspace.toml, a new file format this requirement covers; the project's own files still validate."
+
+[review.upstream]
+NEED-0001 = "v1:2cebce2c1a9ceac05984bb32d65ed028d786d4ed22d87bf7fa8a2180d2c9fe77"
+RQTK-SYS-0001 = "v1:daee0d65510a8b16e2cc789c50deb32d872e4b6552dec83a6a6f0d6002979380"
+
+[[review]]
 requirement = "RQTK-SYS-0005"
 requirement_hash = "v1:4484db742fd1db24bc77baa745bd170c9057726dd20e0aefc023061c77b35b24"
 date = "2026-11-10"
@@ -3375,3 +3470,14 @@ note = "Reworded for F-5 of the 2026-11-10 requirements review (providers mark i
 NEED-0004 = "v1:204d60a5b67fdedb914ace53324abae2c271f879b1b81382c32ed43e49d142c5"
 NEED-0005 = "v1:aa0cfa26404a1023670b07753530d9e3bd9a2b706ac970a634f3024479e392a3"
 NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+
+[[review]]
+requirement = "RQTK-SYS-0008"
+requirement_hash = "v1:648a883970ae44edccc8890707ff90e6000c8a1e49b6543c7a2ade74c849ead7"
+date = "2026-12-28"
+commit = "7f052e738757b8a914bccd9db2a173ec56a9f527"
+note = 'NEED-0009 gained "and checked together in one run", which RQTK-SYS-0009 covers; consuming another tree by path source is unchanged.'
+
+[review.upstream]
+NEED-0006 = "v1:9d80504b623bd828020f488f356fc72155d780b82211de951559dec997de7b2b"
+NEED-0009 = "v1:1545aca233b57033620574464631a61d2d494dff60817a28b06f4d8dadb1daff"
