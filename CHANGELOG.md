@@ -6,6 +6,13 @@ All notable changes to the `rqtk` command line. The format follows
 
 ## [Unreleased]
 
+### Changed
+- **The CSV export has stakeholders and needs, not only requirements.** One table, top-down:
+  stakeholders, then needs, then requirements. The seven existing columns keep their order, and
+  three are added after them: `kind` (`stakeholder`, `need` or `requirement`), `satisfies` (a
+  requirement's needs) and `stakeholders` (a need's stakeholders). A stakeholder's name is its
+  `title`. A script that reads the CSV as requirements should filter on `kind`.
+
 ## [2.0.0-rc.1] — 2026-11-11
 
 ### Changed
