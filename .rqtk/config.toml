@@ -9,7 +9,7 @@ required_dirs = []
 
 [project]
 name = "rqtk"
-version = "2.0.0-rc.2"
+version = "2.0.0-rc.3"
 
 [identification]
 id_pattern = "^RQTK-(SYS|CLI|CORE|CLIENT)-\\d{4}$"

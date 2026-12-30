@@ -99,6 +99,18 @@ pub fn error(ctx: &Ctx, err: &CliError) {
         eprintln!("{body}");
     } else {
         failure(&message);
+        if err.code() == Some(rqtk_client::ErrorCode::NotARepository) {
+            eprintln!(
+                "{INDENT}  {}",
+                style(
+                    "No requirement tree here. Run `rqtk init` to create one, or pass \
+                     `--repo-root` with the directory that holds `.rqtk/`. Without it, rqtk \
+                     looks in the working directory and above it, up to the top of the git \
+                     working tree."
+                )
+                .dim()
+            );
+        }
     }
 }
 

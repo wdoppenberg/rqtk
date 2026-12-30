@@ -480,7 +480,7 @@ Enable the `macros` feature of the `rqtk` crate as a dev-dependency and annotate
 
 ```toml
 [dev-dependencies]
-rqtk = { version = "1", default-features = false, features = ["macros"] }
+rqtk = { version = "2", default-features = false, features = ["macros"] }
 ```
 
 ```rust

@@ -15,6 +15,8 @@ use std::time::{Duration, Instant};
 
 const REQUIREMENTS: usize = 5_000;
 const SYSTEM: usize = 100;
+/// Runs per query; the median is held to the limit.
+const RUNS: usize = 5;
 
 const CONFIG: &str = r#"schema_version = 1
 
@@ -189,9 +191,14 @@ fn a_large_repository_opens_and_answers_quickly() {
         ..Filter::default()
     };
     let mut slow = Vec::new();
+    // Each query's time is the median of several runs, so one descheduling of a shared CI
+    // runner does not fail the check while a query that is slow every time still does.
     let mut check = |name: &str, query: &mut dyn FnMut()| {
-        let ((), took) = timed(query);
-        eprintln!("{name:<20} {took:?}");
+        let mut runs: Vec<Duration> = (0..RUNS).map(|_| timed(&mut *query).1).collect();
+        let first = runs[0];
+        runs.sort();
+        let took = runs[RUNS / 2];
+        eprintln!("{name:<20} {took:?}  (first run {first:?})");
         if took >= query_limit {
             slow.push(format!("{name} took {took:?}"));
         }

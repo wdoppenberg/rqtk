@@ -104,6 +104,9 @@ pub fn add(ctx: &Ctx, args: AddArgs) -> Result<Exit, CliError> {
             "Interface source added"
         };
         let next = match kind {
+            SourceKind::Git { .. } if args.allow_file_url => {
+                format!("rqtk interfaces sync {} --allow-file-url", args.alias)
+            }
             SourceKind::Git { .. } => format!("rqtk interfaces sync {}", args.alias),
             SourceKind::Path(_) => "rqtk lint  (path sources are read in place)".to_owned(),
         };

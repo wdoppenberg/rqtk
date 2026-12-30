@@ -36,7 +36,7 @@ This needs Rust 1.88 or later.
 
 Linking tests to requirements needs nothing extra for most languages: a `// rqtk: verifies VA-…` comment above a test is enough. Two languages have a checked annotation:
 
-- **Rust:** add `rqtk = { version = "1", default-features = false, features = ["macros"] }` to `[dev-dependencies]` and annotate tests with `#[rqtk::verifies("VA-…")]`. An unknown activity ID is a compile error. (The standalone `rqtk-macros` crate works too.)
+- **Rust:** add `rqtk = { version = "2", default-features = false, features = ["macros"] }` to `[dev-dependencies]` and annotate tests with `#[rqtk::verifies("VA-…")]`. An unknown activity ID is a compile error. (The standalone `rqtk-macros` crate works too.)
 - **Python:** `pip install rqtk` and decorate tests with `@rqtk.verifies("VA-…")`. An unknown activity ID fails test collection.
 
 See [Verifying with tests](../guides/verification.md).

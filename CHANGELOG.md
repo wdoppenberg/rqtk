@@ -6,6 +6,10 @@ All notable changes to the `rqtk` command line. The format follows
 
 ## [Unreleased]
 
+## [2.0.0-rc.3] — 2026-12-30
+
+This is the last release candidate with new features: until 2.0.0, only fixes go in.
+
 ### Added
 - **Commands find the nearest tree.** Without `--repo-root`, rqtk uses the nearest
   directory at or above the working directory that holds `.rqtk/config.toml`, so commands
@@ -19,6 +23,15 @@ All notable changes to the `rqtk` command line. The format follows
 ### Fixed
 - `rqtk init` in a subdirectory of a git repository no longer warns that it is not inside
   one.
+- A command run outside every tree says how to get one (`rqtk init`, or `--repo-root`)
+  after the missing-file error.
+- `rqtk interfaces add --allow-file-url` prints a next step that repeats the flag, so
+  `rqtk interfaces sync` doesn't refuse the URL it was just given.
+- `rqtk context` on an interface from a path source says it is read in place, not
+  vendored.
+- `@rqtk/client` exports `./package.json`, for tools that read the package's version.
+- The installation page and the README give `version = "2"` for the `rqtk` macros
+  dependency.
 
 ## [2.0.0-rc.2] — 2026-12-28
 

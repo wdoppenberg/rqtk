@@ -274,7 +274,11 @@ fn consumer(provider: &Repo, reference: &str) -> Repo {
         ])
         .arg("--allow-file-url")
         .assert()
-        .success();
+        .success()
+        // The next step it prints works as given: it repeats the flag.
+        .stdout(predicates::str::contains(
+            "rqtk interfaces sync users --allow-file-url",
+        ));
     c
 }
 
