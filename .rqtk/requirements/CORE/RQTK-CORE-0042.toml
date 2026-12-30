@@ -1,0 +1,25 @@
+id = "RQTK-CORE-0042"
+title = "Find the nearest tree"
+category = "CORE"
+type = "Functional"
+state = "Draft"
+priority = "Medium"
+statement = "When no `--repo-root` is given, rqtk shall use the nearest directory at or above the working directory that holds `.rqtk/config.toml`, searching no higher than the top of the git working tree or, outside git, 16 levels and never above the user's home directory."
+rationale = "Engineers run commands from deep inside a tree, as with git and cargo, and a repository with several trees has no single place to run from; stopping at the repository (or a level cap and the home directory outside git) keeps a stray `.rqtk` elsewhere from being picked up."
+
+[trace]
+parents = ["RQTK-SYS-0008"]
+satisfies = ["NEED-0009"]
+
+[verification]
+method = "Test"
+level = "Integration"
+phase = "Development"
+success_criteria = "From a subdirectory of a tree the tree is found; the search does not cross the git working tree's top, more than 16 levels, or the home directory."
+
+[[verification.activities]]
+id = "VA-CORE-0042-01"
+name = "Find the tree from a subdirectory"
+
+[allocation]
+components = ["rqtk-core"]

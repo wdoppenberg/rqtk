@@ -131,6 +131,19 @@ Both trees are always at the same commit, so a path source has no `ref`, nothing
 - The other tree is read without its own interface sources, so two trees may consume each other.
 - `rqtk interfaces sync` skips path sources, and a vendored snapshot or lockfile entry for one is [RQ041](../reference/lint-rules.md#rq041).
 
+Without `--repo-root`, rqtk works in the nearest directory at or above the working directory that holds `.rqtk/config.toml`, so commands work from anywhere inside a tree: `rqtk context BIL-SYS-0003` run in `services/billing/src` uses `services/billing`. The search never goes above the top of the git working tree; outside git it goes at most 16 levels up and never reaches the home directory. A tree's `verifies` scan skips every subdirectory that holds another tree, since those tests verify that tree.
+
+Each tree is checked on its own. In CI, run the gate in each of them:
+
+```bash
+for tree in services/*/; do
+  rqtk --repo-root "$tree" lint &&
+  rqtk --repo-root "$tree" verify --check --results junit.xml &&
+  rqtk --repo-root "$tree" coverage --strict || failed=1
+done
+exit ${failed:-0}
+```
+
 ### APIs from outside rqtk
 
 A path source also covers an API whose provider doesn't use rqtk, such as a SaaS API or another team's service. Give it a tree of its own, with a copy of the provider's document and one interface requirement per operation:

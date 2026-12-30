@@ -6,6 +6,7 @@
 //! [`rqtk-client`](https://docs.rs/rqtk-client), which follows semantic versioning with the CLI.
 
 pub mod diagnostic;
+pub mod discover;
 pub mod error;
 pub mod evidence;
 pub mod git;

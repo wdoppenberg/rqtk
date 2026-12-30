@@ -8,7 +8,7 @@ rqtk verify --check --results junit.xml     # committed evidence matches this te
 rqtk coverage --strict                      # every requirement Verified
 ```
 
-Each exits 1 when it finds a problem, so any CI system can use them directly. If you write requirements ahead of their implementation, `rqtk coverage --strict --allow planned` lets those through while still failing on anything Suspect, Failed or half-done.
+Each exits 1 when it finds a problem, so any CI system can use them directly. A repository with [several trees](interfaces.md#trees-in-the-same-repository) runs them in each tree. If you write requirements ahead of their implementation, `rqtk coverage --strict --allow planned` lets those through while still failing on anything Suspect, Failed or half-done.
 
 ## GitHub Actions
 

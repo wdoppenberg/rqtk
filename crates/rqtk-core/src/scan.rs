@@ -256,7 +256,8 @@ fn declaration(code: &str) -> Option<Declaration> {
 }
 
 /// Scan the configured source paths under `repo_root` for `verifies` links.
-/// Honours `.gitignore`; results are sorted by path and line.
+/// Honours `.gitignore` and skips directories holding another tree (`.rqtk/config.toml`):
+/// their tests verify that tree. Results are sorted by path and line.
 pub fn scan(repo_root: &Path, config: &ScanConfig) -> Result<Vec<SourceLink>, RqtkError> {
     // Exclude globs are matched against paths relative to the override root, so walk
     // from the same normalised absolute root (no `.` segments).
@@ -281,7 +282,15 @@ pub fn scan(repo_root: &Path, config: &ScanConfig) -> Result<Vec<SourceLink>, Rq
             .components()
             .filter(|c| !matches!(c, std::path::Component::CurDir))
             .collect();
-        let walk = WalkBuilder::new(start).overrides(overrides.clone()).build();
+        // Another tree's directory holds that tree's tests: they verify its activities.
+        let walk = WalkBuilder::new(start)
+            .overrides(overrides.clone())
+            .filter_entry(|e| {
+                e.depth() == 0
+                    || !e.file_type().is_some_and(|t| t.is_dir())
+                    || !crate::discover::is_tree(e.path())
+            })
+            .build();
         for entry in walk.flatten() {
             let path = entry.path();
             let wanted = path

@@ -6,6 +6,20 @@ All notable changes to the `rqtk` command line. The format follows
 
 ## [Unreleased]
 
+### Added
+- **Commands find the nearest tree.** Without `--repo-root`, rqtk uses the nearest
+  directory at or above the working directory that holds `.rqtk/config.toml`, so commands
+  work from anywhere inside a tree. The search stops at the top of the git working tree,
+  and outside git after 16 levels or at the home directory.
+
+### Changed
+- **A tree's `verifies` scan skips directories holding another tree.** Their tests verify
+  that tree; before, an outer tree reported them as unknown activities (RQ028).
+
+### Fixed
+- `rqtk init` in a subdirectory of a git repository no longer warns that it is not inside
+  one.
+
 ## [2.0.0-rc.2] — 2026-12-28
 
 ### Security
