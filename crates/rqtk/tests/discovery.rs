@@ -151,3 +151,13 @@ fn commands_find_the_nearest_tree_within_the_repository() {
         .code(3)
         .stderr(predicate::str::contains("config.toml"));
 }
+
+#[test]
+fn a_command_outside_every_tree_says_how_to_get_one() {
+    let repo = Repo::new();
+    rqtk_in(&repo.root)
+        .arg("lint")
+        .assert()
+        .code(3)
+        .stderr(predicate::str::contains("Run `rqtk init`"));
+}

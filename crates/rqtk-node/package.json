@@ -20,7 +20,8 @@
     },
     "./types": {
       "types": "./types.d.ts"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "files": ["index.js", "index.d.ts", "types.d.ts", "native.cjs", "native.d.ts", "LICENSE-MIT", "LICENSE-APACHE"],
   "engines": {

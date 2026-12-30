@@ -117,7 +117,13 @@ pub fn run(ctx: &Ctx, id: &str) -> Result<Exit, CliError> {
             println!(
                 "  {}",
                 style(format!(
-                    "vendored from `{}` · read-only · provider status: {}",
+                    "{} `{}` · read-only · provider status: {}",
+                    // A path source's tree is read in place; only git sources are vendored.
+                    if c.path.starts_with(".rqtk/vendor") {
+                        "vendored from"
+                    } else {
+                        "read in place from"
+                    },
                     c.alias,
                     c.provider_status.map_or("unknown", |s| s.as_str())
                 ))
