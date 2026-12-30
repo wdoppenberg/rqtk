@@ -6,6 +6,8 @@ All notable changes to the `rqtk` command line. The format follows
 
 ## [Unreleased]
 
+## [2.0.0-rc.3] — 2026-12-30
+
 ### Added
 - **Commands find the nearest tree.** Without `--repo-root`, rqtk uses the nearest
   directory at or above the working directory that holds `.rqtk/config.toml`, so commands

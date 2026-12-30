@@ -3394,7 +3394,7 @@ dependencies = [
 
 [[package]]
 name = "rqtk"
-version = "2.0.0-rc.2"
+version = "2.0.0-rc.3"
 dependencies = [
  "assert_cmd",
  "chrono",
@@ -3422,7 +3422,7 @@ dependencies = [
 
 [[package]]
 name = "rqtk-client"
-version = "2.0.0-rc.2"
+version = "2.0.0-rc.3"
 dependencies = [
  "public-api",
  "rqtk-core",
@@ -3438,7 +3438,7 @@ dependencies = [
 
 [[package]]
 name = "rqtk-core"
-version = "0.3.0-rc.2"
+version = "0.3.0-rc.3"
 dependencies = [
  "chrono",
  "gix",
@@ -3488,7 +3488,7 @@ dependencies = [
 
 [[package]]
 name = "rqtk-node"
-version = "2.0.0-rc.2"
+version = "2.0.0-rc.3"
 dependencies = [
  "napi",
  "napi-build",
@@ -3500,7 +3500,7 @@ dependencies = [
 
 [[package]]
 name = "rqtk-py"
-version = "2.0.0-rc.2"
+version = "2.0.0-rc.3"
 dependencies = [
  "pyo3",
  "pyo3-build-config 0.28.3",
